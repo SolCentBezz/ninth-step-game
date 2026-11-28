@@ -45,6 +45,42 @@
     return ids;
   }
 
+  function validateStory(text) {
+    if (typeof text !== "string") throw new TypeError("Story input must be text.");
+    const normalized = text.replace(/\r\n?/g, "\n");
+    if (normalized.length > 1200) throw new Error("The optional story exceeds 1200 characters.");
+    const story = normalized.trim();
+    if (story && story.split("\n").length > 24) {
+      throw new Error("The optional story exceeds 24 lines.");
+    }
+    return story;
+  }
+
+  function wrapTextLines(text, measure, maxWidth) {
+    const lines = [];
+    for (const paragraph of text.split("\n")) {
+      let line = "";
+      for (const word of paragraph.trim().split(/\s+/).filter(Boolean)) {
+        const next = line ? `${line} ${word}` : word;
+        if (measure(next) <= maxWidth) {
+          line = next;
+          continue;
+        }
+        if (line) lines.push(line);
+        line = "";
+        for (const character of Array.from(word)) {
+          if (line && measure(line + character) > maxWidth) {
+            lines.push(line);
+            line = "";
+          }
+          line += character;
+        }
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
   function validateCatalogue(data) {
     if (!data || data.schema_version !== "1.0" || data.origin_id !== 0 || data.back_id !== 50) {
       throw new Error("Catalog schema or role identifiers are invalid.");
@@ -78,7 +114,7 @@
     return new Map(data.cards.map(card => [card.id, Object.freeze(card)]));
   }
 
-  const api = Object.freeze({ uniformInt, drawSeven, parsePhysicalDeck, validateCatalogue });
+  const api = Object.freeze({ uniformInt, drawSeven, parsePhysicalDeck, validateCatalogue, validateStory, wrapTextLines });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else globalThis.CirclesCore = api;
 })();

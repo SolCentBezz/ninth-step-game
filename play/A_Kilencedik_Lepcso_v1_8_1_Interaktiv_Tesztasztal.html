@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>A Kilencedik Lépcső (v1.8.1) — Interaktív Bemutató- és Próbajáték-Asztal</title>
+<style>
+  :root {
+    --bg-dark: #0d131d;
+    --bg-panel: #151e2e;
+    --bg-card: #1c283d;
+    --bg-card-alt: #22314a;
+    --border-col: #314566;
+    --gold: #f6c844;
+    --gold-dim: #b58918;
+    --teal: #2dd4bf;
+    --teal-dark: #0f766e;
+    --sky: #38bdf8;
+    --mint: #34d399;
+    --lavender: #c084fc;
+    --rose: #fb7185;
+    --red: #ef4444;
+    --green: #22c55e;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+  /* TOP BAR */
+  .topbar {
+    background: linear-gradient(90deg, #111927, #19253a);
+    border-bottom: 2px solid var(--gold-dim);
+    padding: 7px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-title {
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--gold);
+    letter-spacing: 0.4px;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .mode-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mode-tab {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-col);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mode-tab:hover {
+    border-color: var(--gold);
+    background: var(--bg-card-alt);
+  }
+  .mode-tab.active {
+    background: linear-gradient(135deg, #0f766e, #115e59);
+    border-color: var(--gold);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(246, 200, 68, 0.28);
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-col);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--bg-card-alt);
+    border-color: var(--sky);
+  }
+  .btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+  .btn.toggle-on {
+    background: #1e3a5f;
+    border-color: var(--sky);
+    color: #e0f2fe;
+  }
+  .btn.sandbox-on {
+    background: #7c2d12;
+    border-color: #fb923c;
+    color: #ffedd5;
+  }
+  .btn.gold {
+    background: linear-gradient(135deg, #92400e, #b45309);
+    border-color: var(--gold);
+    color: #fffbeb;
+  }
+  .btn.green {
+    background: linear-gradient(135deg, #166534, #15803d);
+    border-color: #4ade80;
+    color: #f0fdf4;
+  }
+
+  /* MAIN WORKSPACE */
+  .workspace {
+    flex: 1 1 auto;
+    display: flex;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .boards-area {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 10px;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .board-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    max-height: 100%;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+  .board-caption {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 5px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-col);
+    color: var(--gold);
+  }
+  .board-svg {
+    height: calc(100vh - 102px);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.65);
+    background: #1c1610;
+    touch-action: manipulation;
+  }
+  .dual-mode .board-svg {
+    height: auto;
+    max-height: calc(100vh - 135px);
+    width: 100%;
+  }
+
+  /* RIGHT SIDEBAR */
+  .sidebar {
+    width: 410px;
+    flex-shrink: 0;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border-col);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 10px 12px;
+    gap: 9px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-col);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+  .card-hdr {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gold);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .status-banner {
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+    line-height: 1.38;
+    border: 2px solid var(--sky);
+    background: linear-gradient(135deg, #172554, #1e3a8a);
+    color: #eff6ff;
+  }
+  .status-banner.win {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, #14532d, #854d0e);
+    color: #fefce8;
+  }
+  .status-banner.warn {
+    border-color: #fb923c;
+    background: linear-gradient(135deg, #7c2d12, #9a3412);
+    color: #ffedd5;
+  }
+  .presets-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .world-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .world-box {
+    background: #121a28;
+    border: 1px solid var(--border-col);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .world-box.ready {
+    border-color: var(--green);
+    background: rgba(20, 83, 45, 0.32);
+  }
+  .world-box.active-turn {
+    box-shadow: inset 0 0 0 1.5px var(--gold);
+  }
+  .moves-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 175px;
+    overflow-y: auto;
+  }
+  .move-pill {
+    background: #121a28;
+    border: 1px solid #3b5278;
+    color: var(--text-main);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .move-pill:hover {
+    background: #1e3a5f;
+    border-color: var(--gold);
+  }
+  .move-pill.yellow-rail { border-left: 4px solid #facc15; }
+  .move-pill.purple-rail { border-left: 4px solid #d946ef; }
+  .move-pill.capture { border-color: var(--red); background: #3b1219; }
+  .log-box {
+    max-height: 170px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .log-entry {
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: #111826;
+    border-left: 3px solid var(--teal);
+  }
+  .badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .badge-ok { background: #166534; color: #dcfce7; }
+  .badge-wait { background: #334155; color: #cbd5e1; }
+  .badge-err { background: #991b1b; color: #fee2e2; }
+  .clickable-cell { cursor: pointer; }
+  .clickable-cell:hover { fill: rgba(255, 255, 255, 0.09); }
+  .target-cell { cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div>
+      <div class="brand-title">A KILENCEDIK LÉPCSŐ (v1.8.1)</div>
+      <div class="brand-sub">Interaktív Bemutató- és Próbajáték-Asztal (Képernyőmegosztáshoz)</div>
+    </div>
+  </div>
+
+  <div class="mode-tabs" id="modeTabs">
+    <button class="mode-tab active" data-mode="1">1. Kapu: Csillagfutam</button>
+    <button class="mode-tab" data-mode="2">2. Teremtés</button>
+    <button class="mode-tab" data-mode="3">3. Vándor és Vadász (2 tábla)</button>
+    <button class="mode-tab" data-mode="4">4. Csillagközi bújócska</button>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn toggle-on" id="btnCoords" title="Sor (R1–R7) és oszlop (C1–C7) jelölések a táblán">Koordináták: BE</button>
+    <button class="btn" id="btnDigits" title="Arab szám-segéd (0–6) a mezők sarkában">Arab számok: KI</button>
+    <button class="btn" id="btnSandbox" title="Szabad bemutató mód: bármely bábu vagy keret kötöttség nélkül áthelyezhető">✋ Szabad Bemutató: KI</button>
+    <button class="btn" id="btnUndo" disabled>↩ Visszavonás</button>
+    <button class="btn gold" id="btnReset">↻ Alaphelyzet</button>
+  </div>
+</div>
+
+<div class="workspace" id="workspace">
+  <div class="boards-area" id="boardsArea"></div>
+  <div class="sidebar" id="sidebar"></div>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================================
+ * 1. KANONIKUS NAV_BOARD_V2.2 GEOMETRIA ÉS MEZŐTÁBLÁZAT (v1.8.1)
+ * ========================================================================== */
+const BOARD_IMAGE_HREF = "Q9_NAV_BOARD_V2_2_KIJELZO_MESTER.jpg";
+const M22_IX0 = 376;
+const M22_IY0 = 376;
+const M22_CELL = 340;
+
+const GRID = {
+  "1,1":{"family":"BROWN","vals":[2,5,6]}, "1,2":{"family":"TURQUOISE","vals":[0,2,5]}, "1,3":{"family":"TURQUOISE","vals":[1,2,5]},
+  "1,4":{"family":"BROWN","vals":[1,4]},   "1,5":{"family":"TURQUOISE","vals":[0,4,6]}, "1,6":{"family":"TURQUOISE","vals":[0,1,3]},
+  "1,7":{"family":"BROWN","vals":[3,6]},
+  "2,1":{"family":"TURQUOISE","vals":[1,3,6]}, "2,2":{"family":"BROWN","vals":[1,4,6]}, "2,3":{"family":"TURQUOISE","vals":[0,2,3]},
+  "2,4":{"family":"BROWN","vals":[3,5]},       "2,5":{"family":"TURQUOISE","vals":[0,1,6]}, "2,6":{"family":"BROWN","vals":[2,4]},
+  "2,7":{"family":"TURQUOISE","vals":[0,4,5]},
+  "3,1":{"family":"TURQUOISE","vals":[0,3,4]}, "3,2":{"family":"TURQUOISE","vals":[0,2,6]}, "3,3":{"family":"BROWN","vals":[2,3,4]},
+  "3,4":{"family":"BROWN","vals":[5,6]},       "3,5":{"family":"BROWN","vals":[1,2]},       "3,6":{"family":"TURQUOISE","vals":[3,4,5]},
+  "3,7":{"family":"TURQUOISE","vals":[0,1,5]},
+  "4,1":{"family":"BROWN","vals":[1,5]}, "4,2":{"family":"BROWN","vals":[1,3]}, "4,3":{"family":"BROWN","vals":[4,5]},
+  "4,4":{"family":"CENTER","vals":[0,1,2,3,4,5,6]},
+  "4,5":{"family":"BROWN","vals":[2,3]}, "4,6":{"family":"BROWN","vals":[4,6]}, "4,7":{"family":"BROWN","vals":[2,6]},
+  "5,1":{"family":"TURQUOISE","vals":[0,2,6]}, "5,2":{"family":"TURQUOISE","vals":[2,3,4]}, "5,3":{"family":"BROWN","vals":[5,6]},
+  "5,4":{"family":"BROWN","vals":[1,2]},       "5,5":{"family":"BROWN","vals":[3,4,5]},     "5,6":{"family":"TURQUOISE","vals":[0,1,5]},
+  "5,7":{"family":"TURQUOISE","vals":[0,3,4]},
+  "6,1":{"family":"TURQUOISE","vals":[0,2,3]}, "6,2":{"family":"BROWN","vals":[3,5]},       "6,3":{"family":"TURQUOISE","vals":[0,1,6]},
+  "6,4":{"family":"BROWN","vals":[2,4]},       "6,5":{"family":"TURQUOISE","vals":[0,4,5]}, "6,6":{"family":"BROWN","vals":[1,3,6]},
+  "6,7":{"family":"TURQUOISE","vals":[1,4,6]},
+  "7,1":{"family":"BROWN","vals":[1,4]},       "7,2":{"family":"TURQUOISE","vals":[0,4,6]}, "7,3":{"family":"TURQUOISE","vals":[0,1,3]},
+  "7,4":{"family":"BROWN","vals":[3,6]},       "7,5":{"family":"TURQUOISE","vals":[2,5,6]}, "7,6":{"family":"TURQUOISE","vals":[0,2,5]},
+  "7,7":{"family":"BROWN","vals":[1,2,5]}
+};
+
+const DIAG_DIRS = [
+  { code: "ÉNy", label: "ÉNy ↖", vr: -1, vc: -1 },
+  { code: "ÉK",  label: "ÉK ↗",  vr: -1, vc: +1 },
+  { code: "DNy", label: "DNy ↙", vr: +1, vc: -1 },
+  { code: "DK",  label: "DK ↘",  vr: +1, vc: +1 }
+];
+
+const SHAPE_META = {
+  CIRCLE:   { name: "Kör",       short: "K", stroke: "#38bdf8", frameCol: "#d9822b" },
+  SQUARE:   { name: "Négyzet",   short: "N", stroke: "#facc15", frameCol: "#d9822b" },
+  TRIANGLE: { name: "Háromszög", short: "H", stroke: "#34d399", frameCol: "#d9822b" },
+  HEXAGON:  { name: "Hatszög",   short: "X", stroke: "#c084fc", frameCol: "#d9822b" }
+};
+
+function cellCenter(r, c) {
+  return {
+    x: M22_IX0 + (c - 0.5) * M22_CELL,
+    y: M22_IY0 + (r - 0.5) * M22_CELL
+  };
+}
+
+function getRailColor(r, c, vr, vc) {
+  if (vr === 0 && vc === 0) return "NONE";
+  if (vr * vc === 1) {
+    return (Math.abs(r - c) % 2 === 1) ? "YELLOW" : "PURPLE";
+  }
+  return ((r + c) % 2 === 0) ? "YELLOW" : "PURPLE";
+}
+
+function computeBilliardPolyline(r0, c0, vr, vc, steps) {
+  const pts = [[r0, c0]];
+  let cr = r0, cc = c0;
+  let dvr = vr, dvc = vc;
+  const hopCells = [];
+  for (let i = 0; i < steps; i++) {
+    const nr = cr + dvr;
+    const nc = cc + dvc;
+    const hitR = (nr < 1 || nr > 7);
+    const hitC = (nc < 1 || nc > 7);
+    if (!hitR && !hitC) {
+      cr = nr; cc = nc;
+      pts.push([cr, cc]);
+    } else if (hitR && !hitC) {
+      const wallR = (dvr < 0) ? 0.5 : 7.5;
+      const midC = cc + 0.5 * dvc;
+      pts.push([wallR, midC]);
+      dvr = -dvr;
+      cc = cc + dvc;
+      pts.push([cr, cc]);
+    } else if (hitC && !hitR) {
+      const wallC = (dvc < 0) ? 0.5 : 7.5;
+      const midR = cr + 0.5 * dvr;
+      pts.push([midR, wallC]);
+      dvc = -dvc;
+      cr = cr + dvr;
+      pts.push([cr, cc]);
+    } else {
+      const wallR = (dvr < 0) ? 0.5 : 7.5;
+      const wallC = (dvc < 0) ? 0.5 : 7.5;
+      pts.push([wallR, wallC]);
+      dvr = -dvr; dvc = -dvc;
+      pts.push([cr, cc]);
+    }
+    hopCells.push([cr, cc]);
+  }
+  return { pts, endR: cr, endC: cc, hopCells };
+}
+
+/* 32 mezős Körkígyó koordinátái (0 = 32 = jobb alsó sarok, óramutatóval ellentétesen) */
+function getKorkigyoPos(stepIdx) {
+  const s = ((stepIdx % 32) + 32) % 32;
+  if (s === 0) return { x: 2926, y: 2926 };
+  if (s >= 1 && s <= 7)  return { x: 2926, y: M22_IY0 + ((8 - s) - 0.5) * M22_CELL };
+  if (s === 8) return { x: 2926, y: 206 };
+  if (s >= 9 && s <= 15) return { x: M22_IX0 + ((16 - s) - 0.5) * M22_CELL, y: 206 };
+  if (s === 16) return { x: 206, y: 206 };
+  if (s >= 17 && s <= 23) return { x: 206, y: M22_IY0 + ((s - 16) - 0.5) * M22_CELL };
+  if (s === 24) return { x: 206, y: 2926 };
+  return { x: M22_IX0 + ((s - 24) - 0.5) * M22_CELL, y: 2926 };
+}
+
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function rowDistNorthToSouth(rGold, rBronze) {
+  return ((rBronze - rGold) % 7 + 7) % 7;
+}
+
+/* ============================================================================
+ * 2. ÁLLAPOTTÉR ÉS KEZDŐÁLLÁS-GENERÁTOROK A 4 FÜZETHEZ
+ * ========================================================================== */
+const ui = {
+  activeMode: 1,
+  showCoords: true,
+  showDigits: false,
+  sandbox: false,
+  selectedUnit: null,     // { boardIdx, kind: 'PIECE'|'FRAME', id / owner }
+  hoveredMove: null,      // move object for live SVG trajectory preview
+  histories: { 1: [], 2: [], 3: [], 4: [] },
+  states: {}
+};
+
+/* --- MÓD 1: KAPU — CSILLAGFUTAM --- */
+function createMode1State(preset = "standard") {
+  const pieces = [];
+  let pid = 1;
+  for (let c = 1; c <= 7; c++) {
+    pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: "EQUAL", r: 7, c });
+  }
+  if (preset !== "warmup") {
+    for (let c = 1; c <= 7; c++) {
+      pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: "EQUAL", r: 1, c });
+    }
+  }
+  return {
+    mode: 1,
+    preset,
+    round: 1,
+    turnOwner: "CIRCLE",
+    turnOrder: preset === "warmup" ? ["CIRCLE"] : ["CIRCLE", "SQUARE"],
+    pieces,
+    frames: {},
+    circleReachedFirst: false,
+    consecutiveSkips: 0,
+    gameOver: false,
+    winnerText: "",
+    lastArrow: null,
+    log: [preset === "warmup"
+      ? "0. lépcső — Közös Bemelegítés: próbáljátok ki szabadon az 1–6 átlós ugrásokat és a falpattanást!"
+      : "1. füzet — Csillagfutam elindult! Kör (Dél, R7) kezd. Cél: 7 sor + 7 oszlop (0-lépés nem él, csak új üres mezőre érkezhetsz)."]
+  };
+}
+
+/* --- MÓD 2: TEREMTÉS --- */
+function createMode2State(preset = "2set") {
+  const pieces = [];
+  const frames = {};
+  let pid = 1;
+  let turnOrder = ["CIRCLE", "SQUARE"];
+
+  if (preset === "2set") {
+    const cMetals = ["BRONZE","SILVER","SILVER","GOLD","SILVER","SILVER","SILVER"];
+    for (let c = 1; c <= 7; c++) {
+      pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: cMetals[c-1], r: 7, c });
+    }
+    frames.CIRCLE = { r: 7, c: 3 };
+
+    const sMetals = ["SILVER","SILVER","GOLD","SILVER","SILVER","SILVER","BRONZE"];
+    for (let c = 1; c <= 7; c++) {
+      pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: sMetals[c-1], r: 1, c });
+    }
+    frames.SQUARE = { r: 1, c: 5 };
+  } else if (preset === "3set" || preset === "4set") {
+    turnOrder = preset === "3set" ? ["CIRCLE", "TRIANGLE", "SQUARE"] : ["CIRCLE", "TRIANGLE", "SQUARE", "HEXAGON"];
+    // Dél: Kör (R7:C1..6 + R5:C4)
+    for (let c = 1; c <= 6; c++) {
+      const m = (c === 4) ? "GOLD" : (c === 1 ? "BRONZE" : "SILVER");
+      pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: m, r: 7, c });
+    }
+    pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: "SILVER", r: 5, c: 4 });
+    frames.CIRCLE = { r: 7, c: 3 };
+
+    // Nyugat: Háromszög (R1..6:C1 + R3:C3)
+    for (let r = 1; r <= 6; r++) {
+      const m = (r === 2) ? "GOLD" : (r === 4 ? "BRONZE" : "SILVER");
+      pieces.push({ id: pid++, owner: "TRIANGLE", shape: "TRIANGLE", metal: m, r, c: 1 });
+    }
+    pieces.push({ id: pid++, owner: "TRIANGLE", shape: "TRIANGLE", metal: "SILVER", r: 3, c: 3 });
+    frames.TRIANGLE = { r: 5, c: 1 };
+
+    // Észak: Négyzet (R1:C2..7 + R3:C5)
+    for (let c = 2; c <= 7; c++) {
+      const m = (c === 3) ? "GOLD" : (c === 7 ? "BRONZE" : "SILVER");
+      pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: m, r: 1, c });
+    }
+    pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: "SILVER", r: 3, c: 5 });
+    frames.SQUARE = { r: 1, c: 5 };
+
+    if (preset === "4set") {
+      for (let r = 2; r <= 7; r++) {
+        const m = (r === 4) ? "GOLD" : (r === 7 ? "BRONZE" : "SILVER");
+        pieces.push({ id: pid++, owner: "HEXAGON", shape: "HEXAGON", metal: m, r, c: 7 });
+      }
+      pieces.push({ id: pid++, owner: "HEXAGON", shape: "HEXAGON", metal: "SILVER", r: 5, c: 5 });
+      frames.HEXAGON = { r: 3, c: 7 };
+    }
+  } else if (preset === "live7261") {
+    // Az első fizikai tesztjáték véghajrája (IMG_7261.JPEG)!
+    const cPts = [[1,2,"SILVER"],[2,6,"BRONZE"],[3,5,"SILVER"],[4,7,"GOLD"],[5,4,"SILVER"],[6,3,"SILVER"],[7,1,"SILVER"]];
+    cPts.forEach(([r,c,m]) => pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: m, r, c }));
+    frames.CIRCLE = { r: 4, c: 1 };
+
+    const sPts = [[1,3,"SILVER"],[3,6,"GOLD"],[4,2,"SILVER"],[4,4,"SILVER"],[5,3,"BRONZE"],[6,7,"SILVER"],[7,5,"SILVER"]];
+    sPts.forEach(([r,c,m]) => pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: m, r, c }));
+    frames.SQUARE = { r: 1, c: 5 };
+  } else if (preset === "live7264") {
+    // Az első fizikai tesztjáték kész 2/2 Teljes Teremtés végállása (IMG_7264.JPEG)!
+    const cPts = [[1,2,"SILVER"],[2,6,"BRONZE"],[3,5,"SILVER"],[4,7,"GOLD"],[5,4,"SILVER"],[6,3,"SILVER"],[7,1,"SILVER"]];
+    cPts.forEach(([r,c,m]) => pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: m, r, c }));
+    frames.CIRCLE = { r: 4, c: 1 };
+
+    const sPts = [[1,1,"SILVER"],[2,4,"SILVER"],[3,6,"GOLD"],[4,2,"SILVER"],[5,3,"BRONZE"],[6,7,"SILVER"],[7,5,"SILVER"]];
+    sPts.forEach(([r,c,m]) => pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: m, r, c }));
+    frames.SQUARE = { r: 5, c: 1 };
+  }
+
+  return {
+    mode: 2,
+    preset,
+    round: 1,
+    turnOwner: turnOrder[0],
+    turnOrder,
+    pieces,
+    frames,
+    gameOver: false,
+    winnerText: "",
+    lastArrow: null,
+    log: [
+      preset === "live7261"
+        ? "Betöltve az első élő tesztjáték véghajrája (IMG_7261): Kör világa már kész (Élő Csapattárs), Négyzet 3 lépésre a Teljes Teremtéstől!"
+        : preset === "live7264"
+        ? "Betöltve az első élő tesztjáték 2/2 Teljes Teremtés győzelme (IMG_7264)!"
+        : "2. füzet — Teremtés elindult! Építsetek szabályos 7-csillagos világokat (7 sor + 7 oszlop + helyes Arany–Bronz sortávolság a kereten)!"
+    ]
+  };
+}
+
+/* --- MÓD 3: VÁNDOR ÉS VADÁSZ (2 NYÍLT TÁBLA + PARANCSLAP) --- */
+function generateRandomValidWorld(owner) {
+  const cols = [1, 2, 3, 4, 5, 6, 7];
+  for (let i = cols.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cols[i], cols[j]] = [cols[j], cols[i]];
+  }
+  const goldRow = 1 + Math.floor(Math.random() * 7);
+  let bronzeRow = goldRow;
+  while (bronzeRow === goldRow) {
+    bronzeRow = 1 + Math.floor(Math.random() * 7);
+  }
+  const dist = rowDistNorthToSouth(goldRow, bronzeRow);
+  const validFrames = [];
+  for (let r = 1; r <= 7; r++) {
+    for (let c = 1; c <= 7; c++) {
+      if (r === 4 && c === 4) continue;
+      if (GRID[`${r},${c}`].vals.includes(dist)) validFrames.push({ r, c });
+    }
+  }
+  const frame = validFrames[Math.floor(Math.random() * validFrames.length)];
+  let pid = owner === "CIRCLE" ? 1 : 101;
+  const pieces = [];
+  for (let r = 1; r <= 7; r++) {
+    const m = (r === goldRow) ? "GOLD" : (r === bronzeRow ? "BRONZE" : "SILVER");
+    pieces.push({ id: pid++, owner, shape: owner, metal: m, r, c: cols[r - 1], redRing: false });
+  }
+  return { pieces, frame };
+}
+
+function applyMode3OpeningSeals(wPieces, wFrame, hPieces) {
+  const openedSeals = [];
+  wPieces.forEach(wp => {
+    const hp = hPieces.find(x => x.r === wp.r && x.c === wp.c && x.metal === wp.metal);
+    if (hp) {
+      wp.redRing = true;
+      hp.redRing = true;
+      openedSeals.push(`R${wp.r}:C${wp.c}`);
+    }
+  });
+  let unsealed0 = "";
+  if (wFrame) {
+    const wUnder = wPieces.find(p => p.r === wFrame.r && p.c === wFrame.c && p.redRing);
+    if (wUnder) {
+      wUnder.redRing = false;
+      const hUnder = hPieces.find(p => p.r === wFrame.r && p.c === wFrame.c && p.redRing);
+      if (hUnder) hUnder.redRing = false;
+      unsealed0 = ` • 🟢 Vándor kerete máris feloldotta R${wFrame.r}:C${wFrame.c}-t!`;
+    }
+  }
+  return { openedSeals, unsealed0 };
+}
+
+function createMode3State(preset = "default0") {
+  let wPieces = [], hPieces = [];
+  let wFrame = { r: 7, c: 3 }, hFrame = { r: 1, c: 6 };
+  let pid = 1;
+
+  if (preset === "empty0") {
+    return {
+      mode: 3,
+      preset: "empty0",
+      round: 0,
+      subPhase: "SETUP_WANDERER", // SETUP_WANDERER -> SETUP_HUNTER -> READY_OPENING
+      hideCommands: false,
+      boards: [
+        { role: "WANDERER", owner: "CIRCLE", title: "VÁNDOR TÁBLÁJA (Kör)", pieces: [], frame: null, lastArrow: null },
+        { role: "HUNTER",   owner: "SQUARE", title: "VADÁSZ TÁBLÁJA (Négyzet)", pieces: [], frame: null, lastArrow: null }
+      ],
+      draftBaseBoards: [
+        { role: "WANDERER", owner: "CIRCLE", title: "VÁNDOR TÁBLÁJA (Kör)", pieces: [], frame: null, lastArrow: null },
+        { role: "HUNTER",   owner: "SQUARE", title: "VADÁSZ TÁBLÁJA (Négyzet)", pieces: [], frame: null, lastArrow: null }
+      ],
+      commands: {
+        0: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false },
+        1: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false }
+      },
+      gameOver: false,
+      winnerText: "",
+      log: ["0. Vak Nyitás (üres tábláról): Először a Vándor (bal tábla) rakja fel sorban az 1 Arany, 1 Bronz, 5 Ezüst bábut és a Bronzkeretet a zölden jelölt szabályos mezőkre!"]
+    };
+  }
+
+  if (preset === "random0") {
+    const rw = generateRandomValidWorld("CIRCLE");
+    const rh = generateRandomValidWorld("SQUARE");
+    wPieces = rw.pieces; wFrame = rw.frame;
+    hPieces = rh.pieces; hFrame = rh.frame;
+    const { openedSeals, unsealed0 } = applyMode3OpeningSeals(wPieces, wFrame, hPieces);
+    const baseState = {
+      mode: 3,
+      preset: "random0",
+      round: 1,
+      subPhase: "PLAN_WANDERER",
+      hideCommands: false,
+      boards: [
+        { role: "WANDERER", owner: "CIRCLE", title: "VÁNDOR TÁBLÁJA (Kör)", pieces: wPieces, frame: wFrame, lastArrow: null },
+        { role: "HUNTER",   owner: "SQUARE", title: "VADÁSZ TÁBLÁJA (Négyzet)", pieces: hPieces, frame: hFrame, lastArrow: null }
+      ],
+      draftBaseBoards: null,
+      commands: {
+        0: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false },
+        1: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false }
+      },
+      gameOver: false,
+      winnerText: "",
+      log: [
+        `🎲 Új véletlen 0. Vak Nyitás kisorsolva és felfedve!` +
+        (openedSeals.length ? ` Nyitó egyezés (piros pecsét): ${openedSeals.join(", ")}` : " Nyitáskor nem volt azonos mező+fém.") +
+        unsealed0
+      ]
+    };
+    baseState.draftBaseBoards = deepClone(baseState.boards);
+    return baseState;
+  }
+
+  if (preset === "sample7") {
+    // 3. füzet 2. oldal 7. pont: Mintakör előtti állás (R4:C6 már piros pecsétes!)
+    const w0 = [
+      [1,5,"SILVER",false], [2,1,"GOLD",false], [3,2,"SILVER",false],
+      [4,6,"SILVER",true],  [5,7,"SILVER",false], [6,4,"BRONZE",false], [7,3,"SILVER",false]
+    ];
+    w0.forEach(([r,c,m,red]) => wPieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: m, r, c, redRing: red }));
+    wFrame = { r: 6, c: 4 };
+
+    const h0 = [
+      [1,2,"GOLD",false], [2,5,"BRONZE",false], [3,4,"SILVER",false],
+      [4,6,"SILVER",true], [5,1,"SILVER",false], [6,3,"SILVER",false], [7,7,"SILVER",false]
+    ];
+    h0.forEach(([r,c,m,red]) => hPieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: m, r, c, redRing: red }));
+    hFrame = { r: 1, c: 6 };
+  } else {
+    // Két tiszta, különböző 0. Vak Nyitás világ (1. körre készen)
+    const w0 = [
+      [1,5,"SILVER",false], [2,7,"BRONZE",false], [3,2,"SILVER",false],
+      [4,6,"SILVER",false], [5,1,"SILVER",false], [6,4,"GOLD",false], [7,3,"SILVER",false]
+    ];
+    w0.forEach(([r,c,m,red]) => wPieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: m, r, c, redRing: red }));
+    wFrame = { r: 7, c: 3 }; // Arany R6 -> Bronz R2 = 3, R7:C3={0,1,3} OK!
+
+    const h0 = [
+      [1,2,"GOLD",false], [2,5,"BRONZE",false], [3,4,"SILVER",false],
+      [4,7,"SILVER",false], [5,3,"SILVER",false], [6,1,"SILVER",false], [7,6,"SILVER",false]
+    ];
+    h0.forEach(([r,c,m,red]) => hPieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: m, r, c, redRing: red }));
+    hFrame = { r: 1, c: 6 }; // Arany R1 -> Bronz R2 = 1, R1:C6={0,1,3} OK!
+  }
+
+  const baseState = {
+    mode: 3,
+    preset,
+    round: 1,
+    subPhase: "PLAN_WANDERER", // PLAN_WANDERER -> PLAN_HUNTER -> READY_REVEAL
+    hideCommands: false,
+    boards: [
+      { role: "WANDERER", owner: "CIRCLE", title: "VÁNDOR TÁBLÁJA (Kör)", pieces: wPieces, frame: wFrame, lastArrow: null },
+      { role: "HUNTER",   owner: "SQUARE", title: "VADÁSZ TÁBLÁJA (Négyzet)", pieces: hPieces, frame: hFrame, lastArrow: null }
+    ],
+    draftBaseBoards: null,
+    commands: {
+      0: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false },
+      1: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false }
+    },
+    gameOver: false,
+    winnerText: "",
+    log: [
+      preset === "sample7"
+        ? "3. füzet Mintakör betöltve (R4:C6 már piros pecsétes): próbáld ki Vándorral az R3:C2 → 2 DK → R5:C4 + Keret R6:C4 → 2 ÉK → R4:C6 parancsot, Vadásszal pedig az R6:C3 → 1 ÉK → R5:C4 lépést!"
+        : "3. füzet — Vándor és Vadász (1. kör): Először állítsd össze a Vándor parancscsomagját (Vezérbábu és/vagy Bronzkeret), majd a Vadászét, végül fedjétek fel egyszerre!"
+    ]
+  };
+  baseState.draftBaseBoards = deepClone(baseState.boards);
+  return baseState;
+}
+
+/* --- MÓD 4: CSILLAGKÖZI BÚJÓCSKA --- */
+function createMode4State(cBronzeCol = 1, sBronzeCol = 7) {
+  const pieces = [];
+  let pid = 1;
+  for (let c = 1; c <= 7; c++) {
+    const m = (c === 4) ? "GOLD" : (c === cBronzeCol ? "BRONZE" : "SILVER");
+    pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: m, r: 7, c, redRing: false, redRingShape: null });
+  }
+  for (let c = 1; c <= 7; c++) {
+    const m = (c === 4) ? "GOLD" : (c === sBronzeCol ? "BRONZE" : "SILVER");
+    pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: m, r: 1, c, redRing: false, redRingShape: null });
+  }
+  const st = {
+    mode: 4,
+    cBronzeCol,
+    sBronzeCol,
+    round: 1,
+    turnOwner: "CIRCLE",
+    turnOrder: ["CIRCLE", "SQUARE"],
+    korkigyo: 0, // 0..32
+    pieces,
+    frames: { CIRCLE: { r: 7, c: 3 }, SQUARE: { r: 1, c: 5 } },
+    sidelined: { CIRCLE: 0, SQUARE: 0 },
+    pendingRelocation: null, // { mover, displacedOwner, validCells: [[r,c],...] }
+    consecutiveSkips: 0,
+    repCounts: {},
+    currentRepCount: 1,
+    gameOver: false,
+    winnerText: "",
+    lastArrow: null,
+    log: ["4. füzet — Csillagközi bújócska elindult! Kör (Dél) kezd; a Körkígyó-kő a jobb alsó sarokban áll (0/32)."]
+  };
+  const h = computeBujocskaHash(st);
+  st.repCounts[h] = 1;
+  return st;
+}
+
+/* ============================================================================
+ * 3. SZABÁLYELLENŐRZŐ ÉS VILÁG-KIÉRTÉKELŐ FÜGGVÉNYEK (v1.8.1)
+ * ========================================================================== */
+function evaluateWorld(pieces, frame, owner) {
+  const own = pieces.filter(p => p.owner === owner);
+  const rows = new Set(own.map(p => p.r));
+  const cols = new Set(own.map(p => p.c));
+  const gold = own.find(p => p.metal === "GOLD");
+  const bronze = own.find(p => p.metal === "BRONZE");
+
+  let rowDist = null;
+  let frameVals = [];
+  let frameOk = false;
+  if (gold && bronze) {
+    rowDist = rowDistNorthToSouth(gold.r, bronze.r);
+  }
+  if (frame) {
+    const onCenter = (frame.r === 4 && frame.c === 4);
+    frameVals = GRID[`${frame.r},${frame.c}`].vals;
+    frameOk = !onCenter && rowDist !== null && rowDist >= 1 && frameVals.includes(rowDist);
+  }
+  const sevenBySeven = (own.length === 7 && rows.size === 7 && cols.size === 7);
+  return {
+    count: own.length,
+    rowCount: rows.size,
+    colCount: cols.size,
+    sevenBySeven,
+    rowDist,
+    frameVals,
+    frameOnCenter: frame ? (frame.r === 4 && frame.c === 4) : false,
+    frameOk,
+    isCompleteWorld: sevenBySeven && (frame ? frameOk : true)
+  };
+}
+
+function isShieldedInMode4(state, piece) {
+  const f = state.frames[piece.owner];
+  if (!f) return false;
+  if (f.r === 4 && f.c === 4) return false;
+  return f.r === piece.r && f.c === piece.c;
+}
+
+function getRelocationCellsMode4(state, displacedOwner, ignoreCell = null) {
+  const occupied = new Set();
+  state.pieces.forEach(p => {
+    if (ignoreCell && p.r === ignoreCell.r && p.c === ignoreCell.c) return;
+    occupied.add(`${p.r},${p.c}`);
+  });
+  const primaryRow = (displacedOwner === "CIRCLE") ? 7 : 1;
+  const reserveRow = (displacedOwner === "CIRCLE") ? 6 : 2;
+  const prim = [];
+  for (let c = 1; c <= 7; c++) {
+    if (!occupied.has(`${primaryRow},${c}`)) prim.push([primaryRow, c]);
+  }
+  if (prim.length > 0) return prim;
+  const res = [];
+  for (let c = 1; c <= 7; c++) {
+    if (!occupied.has(`${reserveRow},${c}`)) res.push([reserveRow, c]);
+  }
+  return res;
+}
+
+function computeBujocskaHash(state) {
+  const pTokens = state.pieces.map(p => {
+    const sh = isShieldedInMode4(state, p) ? "S" : "U";
+    const rr = p.redRing ? `R(${p.redRingShape || ""})` : "F";
+    return `${p.r},${p.c}:${p.owner}:${p.metal}:${rr}:${sh}`;
+  }).sort().join("|");
+  const fTokens = `FC:${state.frames.CIRCLE.r},${state.frames.CIRCLE.c}|FS:${state.frames.SQUARE.r},${state.frames.SQUARE.c}`;
+  const sTokens = `OUT:${state.sidelined.CIRCLE},${state.sidelined.SQUARE}`;
+  return `${state.turnOwner}#${fTokens}#${sTokens}#${pTokens}`;
+}
+
+/* Szabályos lépések generálása az adott módban */
+function getLegalMovesForUnit(state, unit) {
+  if (!unit) return [];
+  const moves = [];
+
+  if (state.mode === 1) {
+    const p = state.pieces.find(x => x.id === unit.id);
+    if (!p || p.owner !== state.turnOwner) return [];
+    const occ = new Set(state.pieces.map(x => `${x.r},${x.c}`));
+    const vals = GRID[`${p.r},${p.c}`].vals.filter(v => v >= 1);
+    vals.forEach(steps => {
+      DIAG_DIRS.forEach(d => {
+        const poly = computeBilliardPolyline(p.r, p.c, d.vr, d.vc, steps);
+        if (poly.endR === p.r && poly.endC === p.c) return; // Csillagfutamban csak ÚJ mező!
+        if (occ.has(`${poly.endR},${poly.endC}`)) return;
+        moves.push({
+          unit, steps, dir: d.code, dirLabel: d.label,
+          rail: getRailColor(p.r, p.c, d.vr, d.vc),
+          fromR: p.r, fromC: p.c, toR: poly.endR, toC: poly.endC,
+          pts: poly.pts, tag: "NORMAL"
+        });
+      });
+    });
+    return moves;
+  }
+
+  if (state.mode === 2) {
+    if (unit.kind === "PIECE") {
+      const p = state.pieces.find(x => x.id === unit.id);
+      if (!p || p.owner !== state.turnOwner) return [];
+      const vals = GRID[`${p.r},${p.c}`].vals;
+      if (vals.includes(0)) {
+        moves.push({
+          unit, steps: 0, dir: "0", dirLabel: "0 (helyben)",
+          rail: "NONE", fromR: p.r, fromC: p.c, toR: p.r, toC: p.c,
+          pts: [[p.r, p.c]], tag: "STAY"
+        });
+      }
+      vals.filter(v => v >= 1).forEach(steps => {
+        DIAG_DIRS.forEach(d => {
+          const poly = computeBilliardPolyline(p.r, p.c, d.vr, d.vc, steps);
+          const occupant = state.pieces.find(x => x.r === poly.endR && x.c === poly.endC);
+          if (occupant && occupant.id !== p.id) return;
+          moves.push({
+            unit, steps, dir: d.code, dirLabel: d.label,
+            rail: getRailColor(p.r, p.c, d.vr, d.vc),
+            fromR: p.r, fromC: p.c, toR: poly.endR, toC: poly.endC,
+            pts: poly.pts, tag: (poly.endR === p.r && poly.endC === p.c) ? "CORNER_STAY" : "NORMAL"
+          });
+        });
+      });
+    } else if (unit.kind === "FRAME") {
+      if (unit.owner !== state.turnOwner) return [];
+      const f = state.frames[unit.owner];
+      const vals = GRID[`${f.r},${f.c}`].vals;
+      const isFrameTargetOk = (tr, tc) => {
+        if (tr === 4 && tc === 4) return false;
+        for (const [ow, ofr] of Object.entries(state.frames)) {
+          if (ow !== unit.owner && ofr.r === tr && ofr.c === tc) return false;
+        }
+        const occPiece = state.pieces.find(x => x.r === tr && x.c === tc);
+        if (occPiece && occPiece.owner !== unit.owner) return false;
+        return true;
+      };
+      if (vals.includes(0) && isFrameTargetOk(f.r, f.c)) {
+        moves.push({
+          unit, steps: 0, dir: "0", dirLabel: "0 (helyben)",
+          rail: "NONE", fromR: f.r, fromC: f.c, toR: f.r, toC: f.c,
+          pts: [[f.r, f.c]], tag: "STAY"
+        });
+      }
+      vals.filter(v => v >= 1).forEach(steps => {
+        DIAG_DIRS.forEach(d => {
+          const poly = computeBilliardPolyline(f.r, f.c, d.vr, d.vc, steps);
+          if (!isFrameTargetOk(poly.endR, poly.endC)) return;
+          moves.push({
+            unit, steps, dir: d.code, dirLabel: d.label,
+            rail: getRailColor(f.r, f.c, d.vr, d.vc),
+            fromR: f.r, fromC: f.c, toR: poly.endR, toC: poly.endC,
+            pts: poly.pts, tag: "FRAME"
+          });
+        });
+      });
+    }
+    return moves;
+  }
+
+  if (state.mode === 3) {
+    const bIdx = unit.boardIdx;
+    const activeIdx = (state.subPhase === "PLAN_WANDERER") ? 0 : (state.subPhase === "PLAN_HUNTER" ? 1 : -1);
+    if (bIdx !== activeIdx) return [];
+    const board = state.boards[bIdx];
+    const cmd = state.commands[bIdx];
+
+    if (unit.kind === "PIECE") {
+      if (cmd.movedLeader) return []; // Már lépett Vezérbábuval ebben a parancsban
+      const p = board.pieces.find(x => x.id === unit.id);
+      if (!p || p.redRing) return []; // Pecsétes bábu nem lehet Vezérbábu!
+      const sealedRows = new Set(board.pieces.filter(x => x.redRing).map(x => x.r));
+      const sealedCols = new Set(board.pieces.filter(x => x.redRing).map(x => x.c));
+      const vals = GRID[`${p.r},${p.c}`].vals;
+
+      const checkTarget = (tr, tc) => {
+        if (sealedRows.has(tr) || sealedCols.has(tc)) return false;
+        return true;
+      };
+
+      if (vals.includes(0) && checkTarget(p.r, p.c)) {
+        moves.push({
+          unit, steps: 0, dir: "0", dirLabel: "0 (helyben)",
+          rail: "NONE", fromR: p.r, fromC: p.c, toR: p.r, toC: p.c,
+          pts: [[p.r, p.c]], tag: "STAY"
+        });
+      }
+      vals.filter(v => v >= 1).forEach(steps => {
+        DIAG_DIRS.forEach(d => {
+          const poly = computeBilliardPolyline(p.r, p.c, d.vr, d.vc, steps);
+          if (!checkTarget(poly.endR, poly.endC)) return;
+          const occ = board.pieces.find(x => x.r === poly.endR && x.c === poly.endC);
+          const tag = (poly.endR === p.r && poly.endC === p.c) ? "CORNER_STAY" : (occ ? "SWAP" : "SLIDE");
+          moves.push({
+            unit, steps, dir: d.code, dirLabel: d.label,
+            rail: getRailColor(p.r, p.c, d.vr, d.vc),
+            fromR: p.r, fromC: p.c, toR: poly.endR, toC: poly.endC,
+            pts: poly.pts, tag
+          });
+        });
+      });
+    } else if (unit.kind === "FRAME") {
+      if (cmd.movedFrame) return [];
+      const f = board.frame;
+      const vals = GRID[`${f.r},${f.c}`].vals;
+      if (vals.includes(0) && !(f.r === 4 && f.c === 4)) {
+        moves.push({
+          unit, steps: 0, dir: "0", dirLabel: "0 (helyben)",
+          rail: "NONE", fromR: f.r, fromC: f.c, toR: f.r, toC: f.c,
+          pts: [[f.r, f.c]], tag: "FRAME"
+        });
+      }
+      vals.filter(v => v >= 1).forEach(steps => {
+        DIAG_DIRS.forEach(d => {
+          const poly = computeBilliardPolyline(f.r, f.c, d.vr, d.vc, steps);
+          if (poly.endR === 4 && poly.endC === 4) return;
+          moves.push({
+            unit, steps, dir: d.code, dirLabel: d.label,
+            rail: getRailColor(f.r, f.c, d.vr, d.vc),
+            fromR: f.r, fromC: f.c, toR: poly.endR, toC: poly.endC,
+            pts: poly.pts, tag: "FRAME"
+          });
+        });
+      });
+    }
+    return moves;
+  }
+
+  if (state.mode === 4) {
+    if (state.pendingRelocation) return [];
+    if (unit.kind === "PIECE") {
+      const p = state.pieces.find(x => x.id === unit.id);
+      if (!p || p.owner !== state.turnOwner) return [];
+      const vals = GRID[`${p.r},${p.c}`].vals;
+
+      const evalDest = (tr, tc) => {
+        if (tr === p.r && tc === p.c) return "STAY";
+        const occ = state.pieces.find(x => x.r === tr && x.c === tc);
+        if (!occ) return "NORMAL";
+        if (occ.owner === p.owner) return null;
+        if (isShieldedInMode4(state, occ)) return null; // Horgony-Pajzs védi!
+        if (p.metal === "GOLD" && occ.metal === "GOLD") return "HEART_TOUCH";
+        if (p.metal === "SILVER" && !p.redRing && occ.metal === "SILVER" && !occ.redRing) return "ECLIPSE";
+        return null;
+      };
+
+      if (vals.includes(0)) {
+        moves.push({
+          unit, steps: 0, dir: "0", dirLabel: "0 (helyben)",
+          rail: "NONE", fromR: p.r, fromC: p.c, toR: p.r, toC: p.c,
+          pts: [[p.r, p.c]], tag: "STAY"
+        });
+      }
+      vals.filter(v => v >= 1).forEach(steps => {
+        DIAG_DIRS.forEach(d => {
+          const poly = computeBilliardPolyline(p.r, p.c, d.vr, d.vc, steps);
+          const kind = evalDest(poly.endR, poly.endC);
+          if (!kind) return;
+          moves.push({
+            unit, steps, dir: d.code, dirLabel: d.label,
+            rail: getRailColor(p.r, p.c, d.vr, d.vc),
+            fromR: p.r, fromC: p.c, toR: poly.endR, toC: poly.endC,
+            pts: poly.pts, tag: kind
+          });
+        });
+      });
+    } else if (unit.kind === "FRAME") {
+      if (unit.owner !== state.turnOwner) return [];
+      const f = state.frames[unit.owner];
+      const opp = (unit.owner === "CIRCLE") ? "SQUARE" : "CIRCLE";
+      const oppFrame = state.frames[opp];
+      const vals = GRID[`${f.r},${f.c}`].vals;
+
+      const evalFrameDest = (tr, tc) => {
+        if (tr === 4 && tc === 4) return null;
+        if (oppFrame.r === tr && oppFrame.c === tc) return null;
+        const occ = state.pieces.find(x => x.r === tr && x.c === tc);
+        if (!occ) return "FRAME";
+        if (occ.owner === unit.owner) return "SHIELD_OWN";
+        // Ellenfél bábuja: csak védtelen Élő Hordozó, amely a mi piros gyűrűnket viseli!
+        if (occ.owner === opp && occ.redRing && occ.redRingShape === unit.owner && state.sidelined[unit.owner] > 0 && !isShieldedInMode4(state, occ)) {
+          const reloc = getRelocationCellsMode4(state, opp);
+          if (reloc.length === 0) return null; // Fail-closed!
+          return "DAWN_SWAP";
+        }
+        return null;
+      };
+
+      if (vals.includes(0)) {
+        const k0 = evalFrameDest(f.r, f.c);
+        if (k0) {
+          moves.push({
+            unit, steps: 0, dir: "0", dirLabel: "0 (helyben)",
+            rail: "NONE", fromR: f.r, fromC: f.c, toR: f.r, toC: f.c,
+            pts: [[f.r, f.c]], tag: k0
+          });
+        }
+      }
+      vals.filter(v => v >= 1).forEach(steps => {
+        DIAG_DIRS.forEach(d => {
+          const poly = computeBilliardPolyline(f.r, f.c, d.vr, d.vc, steps);
+          const kind = evalFrameDest(poly.endR, poly.endC);
+          if (!kind) return;
+          moves.push({
+            unit, steps, dir: d.code, dirLabel: d.label,
+            rail: getRailColor(f.r, f.c, d.vr, d.vc),
+            fromR: f.r, fromC: f.c, toR: poly.endR, toC: poly.endC,
+            pts: poly.pts, tag: kind
+          });
+        });
+      });
+    }
+    return moves;
+  }
+  return [];
+}
+
+function getAllLegalMovesForActivePlayer(state) {
+  const all = [];
+  if (state.mode === 1) {
+    state.pieces.filter(p => p.owner === state.turnOwner).forEach(p => {
+      all.push(...getLegalMovesForUnit(state, { boardIdx: 0, kind: "PIECE", id: p.id }));
+    });
+  } else if (state.mode === 2 || state.mode === 4) {
+    state.pieces.filter(p => p.owner === state.turnOwner).forEach(p => {
+      all.push(...getLegalMovesForUnit(state, { boardIdx: 0, kind: "PIECE", id: p.id }));
+    });
+    all.push(...getLegalMovesForUnit(state, { boardIdx: 0, kind: "FRAME", owner: state.turnOwner }));
+  }
+  return all;
+}
+
+/* ============================================================================
+ * 4. LÉPÉS-VÉGREHAJTÓ MOTOROK MIND A 4 FÜZETHEZ
+ * ========================================================================== */
+function pushHistory() {
+  const m = ui.activeMode;
+  ui.histories[m].push(deepClone(ui.states[m]));
+  if (ui.histories[m].length > 80) ui.histories[m].shift();
+}
+
+function railHu(rail) {
+  if (rail === "YELLOW") return "Sárga";
+  if (rail === "PURPLE") return "Lila";
+  return "helyben";
+}
+
+function executeMove(move) {
+  const state = ui.states[ui.activeMode];
+  if (state.gameOver) return;
+  pushHistory();
+  ui.selectedUnit = null;
+  ui.hoveredMove = null;
+
+  /* --- MÓD 1 VÉGREHAJTÁS --- */
+  if (state.mode === 1) {
+    const p = state.pieces.find(x => x.id === move.unit.id);
+    p.r = move.toR;
+    p.c = move.toC;
+    state.lastArrow = { pts: move.pts, color: move.rail === "YELLOW" ? "#facc15" : "#d946ef" };
+    state.consecutiveSkips = 0;
+    state.log.unshift(`${state.round}. kör • ${SHAPE_META[p.owner].name}: R${move.fromR}:C${move.fromC} —[${move.steps} ${move.dir}, ${railHu(move.rail)}]→ R${move.toR}:C${move.toC}`);
+
+    if (state.preset === "warmup") {
+      const w = evaluateWorld(state.pieces, null, "CIRCLE");
+      if (w.sevenBySeven) {
+        state.winnerText = "Bemelegítés kész: mind a 7 sor és 7 oszlop 1–1 bábuval lefedve!";
+      }
+      state.round++;
+      renderAll();
+      return;
+    }
+
+    const wC = evaluateWorld(state.pieces, null, "CIRCLE");
+    const wS = evaluateWorld(state.pieces, null, "SQUARE");
+
+    if (state.turnOwner === "CIRCLE") {
+      if (wC.sevenBySeven) {
+        state.circleReachedFirst = true;
+        state.log.unshift(`✨ Kör elérte a 7 sor + 7 oszlopot! Négyzet még megkapja a ${state.round}. körbeli válaszlépését!`);
+      }
+      state.turnOwner = "SQUARE";
+    } else {
+      // Teljes kör vége!
+      if (wC.sevenBySeven && wS.sevenBySeven) {
+        state.gameOver = true;
+        state.winnerText = `🏆 MEGOSZTOTT GYŐZELEM a(z) ${state.round}. körben! Mindketten elértétek a 7 sor + 7 oszlop csillagképet!`;
+      } else if (wC.sevenBySeven) {
+        state.gameOver = true;
+        state.winnerText = `🏆 KÖR (Dél) GYŐZÖTT a(z) ${state.round}. körben (7 sor + 7 oszlop)!`;
+      } else if (wS.sevenBySeven) {
+        state.gameOver = true;
+        state.winnerText = `🏆 NÉGYZET (Észak) GYŐZÖTT a(z) ${state.round}. körben (7 sor + 7 oszlop)!`;
+      } else if (state.round >= 20) {
+        state.gameOver = true;
+        const scC = wC.rowCount + wC.colCount;
+        const scS = wS.rowCount + wS.colCount;
+        state.winnerText = scC > scS
+          ? `20. kör vége: KÖR GYŐZ (${scC} vs. ${scS} lefedett sor+oszlop)!`
+          : scS > scC
+          ? `20. kör vége: NÉGYZET GYŐZ (${scS} vs. ${scC} lefedett sor+oszlop)!`
+          : `20. kör vége: MEGOSZTOTT GYŐZELEM (${scC}–${scS} lefedett sor+oszlop)!`;
+      } else {
+        state.round++;
+        state.turnOwner = "CIRCLE";
+      }
+    }
+    renderAll();
+    return;
+  }
+
+  /* --- MÓD 2 VÉGREHAJTÁS --- */
+  if (state.mode === 2) {
+    const ownerName = SHAPE_META[state.turnOwner].name;
+    if (move.unit.kind === "PIECE") {
+      const p = state.pieces.find(x => x.id === move.unit.id);
+      p.r = move.toR; p.c = move.toC;
+      const mHu = p.metal === "GOLD" ? "Arany" : (p.metal === "BRONZE" ? "Bronz" : "Ezüst");
+      state.log.unshift(`${state.round}. kör • ${ownerName} (${mHu}): R${move.fromR}:C${move.fromC} —[${move.steps} ${move.dirLabel}]→ R${move.toR}:C${move.toC}`);
+    } else {
+      state.frames[state.turnOwner] = { r: move.toR, c: move.toC };
+      state.log.unshift(`${state.round}. kör • ${ownerName} Bronzkeret: R${move.fromR}:C${move.fromC} —[${move.steps} ${move.dirLabel}]→ R${move.toR}:C${move.toC}`);
+    }
+    state.lastArrow = { pts: move.pts, color: move.rail === "YELLOW" ? "#facc15" : (move.rail === "PURPLE" ? "#d946ef" : "#34d399") };
+
+    const idx = state.turnOrder.indexOf(state.turnOwner);
+    if (idx === state.turnOrder.length - 1) {
+      state.round++;
+      state.turnOwner = state.turnOrder[0];
+    } else {
+      state.turnOwner = state.turnOrder[idx + 1];
+    }
+    renderAll();
+    return;
+  }
+
+  /* --- MÓD 3 VÉGREHAJTÁS (PARANCSCSOMAG ÉPÍTÉS) --- */
+  if (state.mode === 3) {
+    const bIdx = move.unit.boardIdx;
+    const board = state.boards[bIdx];
+    const cmd = state.commands[bIdx];
+
+    if (move.unit.kind === "PIECE") {
+      const leader = board.pieces.find(x => x.id === move.unit.id);
+      const r0 = move.fromR, c0 = move.fromC, tr = move.toR, tc = move.toC;
+      const mHu = leader.metal === "GOLD" ? "Arany" : (leader.metal === "BRONZE" ? "Bronz" : "Ezüst");
+      if (r0 === tr && c0 === tc) {
+        cmd.leaderText = `${mHu} R${r0}:C${c0} → ${move.steps} → R${tr}:C${tc} (helyben)`;
+      } else {
+        const occ = board.pieces.find(x => x.r === tr && x.c === tc);
+        if (occ) {
+          // B) Helycsere
+          occ.r = r0; occ.c = c0;
+          leader.r = tr; leader.c = tc;
+          cmd.leaderText = `${mHu} R${r0}:C${c0} → ${move.steps} ${move.dir} → R${tr}:C${tc} (helycsere)`;
+        } else {
+          // C) Háromszög-becsúszás
+          const rowMate = board.pieces.find(x => x.r === tr && x.id !== leader.id);
+          const colMate = board.pieces.find(x => x.c === tc && x.id !== leader.id);
+          leader.r = tr; leader.c = tc;
+          if (rowMate) rowMate.r = r0;
+          if (colMate) colMate.c = c0;
+          cmd.leaderText = `${mHu} R${r0}:C${c0} → ${move.steps} ${move.dir} → R${tr}:C${tc} (becsúszás)`;
+        }
+      }
+      cmd.movedLeader = true;
+      board.lastArrow = { pts: move.pts, color: "#22c55e" };
+    } else {
+      board.frame = { r: move.toR, c: move.toC };
+      cmd.movedFrame = true;
+      cmd.frameText = `Keret R${move.fromR}:C${move.fromC} → ${move.steps} ${move.dirLabel} → R${move.toR}:C${move.toC}`;
+      board.lastArrow = { pts: move.pts, color: "#f59e0b" };
+    }
+    renderAll();
+    return;
+  }
+
+  /* --- MÓD 4 VÉGREHAJTÁS (CSILLAGKÖZI BÚJÓCSKA) --- */
+  if (state.mode === 4) {
+    const mover = state.turnOwner;
+    const opp = (mover === "CIRCLE") ? "SQUARE" : "CIRCLE";
+    const moverName = SHAPE_META[mover].name;
+    state.consecutiveSkips = 0;
+    state.lastArrow = { pts: move.pts, color: move.rail === "YELLOW" ? "#facc15" : (move.rail === "PURPLE" ? "#d946ef" : "#34d399") };
+
+    if (move.unit.kind === "PIECE") {
+      const p = state.pieces.find(x => x.id === move.unit.id);
+      if (move.tag === "HEART_TOUCH") {
+        // Ellenfél Aranya lekerül -> azonnali győzelem!
+        state.pieces = state.pieces.filter(x => !(x.owner === opp && x.r === move.toR && x.c === move.toC));
+        p.r = move.toR; p.c = move.toC;
+        state.gameOver = true;
+        state.winnerText = `🏆 SZÍV-ÉRINTÉS! ${moverName} Aranya rálépett az ellenfél védtelen Aranyára (R${move.toR}:C${move.toC}) — AZONNALI GYŐZELEM!`;
+        state.log.unshift(`${state.round}. kör • ⚡ SZÍV-ÉRINTÉS! ${moverName} Arany R${move.fromR}:C${move.fromC} → R${move.toR}:C${move.toC}!`);
+        renderAll();
+        return;
+      }
+      if (move.tag === "ECLIPSE") {
+        // Fénytakarás!
+        state.pieces = state.pieces.filter(x => !(x.owner === opp && x.r === move.toR && x.c === move.toC));
+        state.sidelined[opp]++;
+        p.r = move.toR; p.c = move.toC;
+        p.redRing = true;
+        p.redRingShape = opp;
+        state.log.unshift(`${state.round}. kör • 🔴 FÉNYTAKARÁS! ${moverName} Ezüst (R${move.fromR}:C${move.fromC} → R${move.toR}:C${move.toC}) Élő Hordozó lett; 1 ${SHAPE_META[opp].name} Ezüst a tábla mellé került!`);
+      } else {
+        p.r = move.toR; p.c = move.toC;
+        const mHu = p.metal === "GOLD" ? "Arany" : (p.metal === "BRONZE" ? "Bronz" : (p.redRing ? "Élő Hordozó" : "Ezüst"));
+        state.log.unshift(`${state.round}. kör • ${moverName} (${mHu}): R${move.fromR}:C${move.fromC} —[${move.steps} ${move.dirLabel}]→ R${move.toR}:C${move.toC}`);
+      }
+      finishMode4HalfTurn(state, mover, null);
+      renderAll();
+      return;
+    } else {
+      // BRONZKERET LÉPÉS
+      state.frames[mover] = { r: move.toR, c: move.toC };
+      if (move.tag === "DAWN_SWAP") {
+        // Hajnali Helycsere 1-2. lépcső: Hordozó lekerül, saját Ezüst Pajzs alá visszakerül, ellenfél választ szabad mezőt!
+        const carrierIdx = state.pieces.findIndex(x => x.owner === opp && x.r === move.toR && x.c === move.toC);
+        const carrierId = state.pieces[carrierIdx].id;
+        state.pieces.splice(carrierIdx, 1);
+        state.sidelined[mover] = Math.max(0, state.sidelined[mover] - 1);
+        const newId = Math.max(0, ...state.pieces.map(x => x.id)) + 1;
+        state.pieces.push({
+          id: newId, owner: mover, shape: mover, metal: "SILVER",
+          r: move.toR, c: move.toC, redRing: false, redRingShape: null
+        });
+        const validCells = getRelocationCellsMode4(state, opp);
+        state.pendingRelocation = { mover, displacedOwner: opp, carrierId, validCells };
+        state.log.unshift(`${state.round}. kör • 🌅 HAJNALI HELYCSERE R${move.toR}:C${move.toC}-n! ${moverName} Ezüstje visszatért Pajzs alá — most ${SHAPE_META[opp].name} választ visszahelyezési mezőt!`);
+        renderAll();
+        return;
+      } else {
+        state.log.unshift(`${state.round}. kör • ${moverName} Bronzkeret: R${move.fromR}:C${move.fromC} —[${move.steps} ${move.dirLabel}]→ R${move.toR}:C${move.toC}`);
+        finishMode4HalfTurn(state, mover, null);
+        renderAll();
+        return;
+      }
+    }
+  }
+}
+
+function finishMode4HalfTurn(state, mover, relocatedOwner) {
+  // 1) Azonnali 7-csillagos világ ellenőrzés (Hajnali Helycserénél: előbb lépő, majd visszahelyező!)
+  const wMover = evaluateWorld(state.pieces, state.frames[mover], mover);
+  if (wMover.isCompleteWorld) {
+    state.gameOver = true;
+    state.winnerText = `🏆 ${SHAPE_META[mover].name.toUpperCase()} GYŐZÖTT! Felépítette a teljes, szabályos 7-csillagos világot (sortávolság = ${wMover.rowDist})!`;
+    return;
+  }
+  if (relocatedOwner) {
+    const wRel = evaluateWorld(state.pieces, state.frames[relocatedOwner], relocatedOwner);
+    if (wRel.isCompleteWorld) {
+      state.gameOver = true;
+      state.winnerText = `🏆 ${SHAPE_META[relocatedOwner].name.toUpperCase()} GYŐZÖTT a Hajnali Helycsere visszahelyezésével (kész 7-csillagos világ)!`;
+      return;
+    }
+  }
+
+  // Forduló léptetés + Körkígyó (minden teljes kör után +1!)
+  if (mover === "CIRCLE") {
+    state.turnOwner = "SQUARE";
+  } else {
+    state.korkigyo = Math.min(32, state.korkigyo + 1);
+    state.turnOwner = "CIRCLE";
+  }
+
+  // 2) Háromszori belső állásismétlés ellenőrzése (Körkígyó nem része!)
+  const h = computeBujocskaHash(state);
+  state.repCounts[h] = (state.repCounts[h] || 0) + 1;
+  state.currentRepCount = state.repCounts[h];
+  if (state.currentRepCount >= 3) {
+    state.gameOver = true;
+    state.winnerText = "🤝 DÖNTETLEN — Háromszori belső állásismétlés (3×)!";
+    state.log.unshift("⚖️ Háromszori belső állásismétlés (3×) lépett fel → DÖNTETLEN!");
+    return;
+  }
+
+  // 3) 32. teljes kör végi elszámolás
+  if (mover === "SQUARE" && state.korkigyo >= 32) {
+    resolveMode4EndOf32(state, "A Körkígyó-kő visszaért a 32. mezőre!");
+  } else if (mover === "SQUARE") {
+    state.round++;
+  }
+}
+
+function resolveMode4EndOf32(state, reasonPrefix) {
+  state.gameOver = true;
+  const wC = evaluateWorld(state.pieces, state.frames.CIRCLE, "CIRCLE");
+  const wS = evaluateWorld(state.pieces, state.frames.SQUARE, "SQUARE");
+  if (wC.count !== wS.count) {
+    const win = wC.count > wS.count ? "KÖR (Dél)" : "NÉGYZET (Észak)";
+    state.winnerText = `🏆 ${reasonPrefix} ${win} GYŐZ több fénylő csillaggal (${wC.count} vs. ${wS.count})!`;
+  } else {
+    const scC = wC.rowCount + wC.colCount;
+    const scS = wS.rowCount + wS.colCount;
+    if (scC !== scS) {
+      const win = scC > scS ? "KÖR (Dél)" : "NÉGYZET (Észak)";
+      state.winnerText = `🏆 ${reasonPrefix} ${win} GYŐZ több lefedett sor+oszloppal (${scC} vs. ${scS})!`;
+    } else {
+      state.winnerText = `🤝 ${reasonPrefix} Teljes egyenlőség (${wC.count}–${wS.count} csillag, ${scC}–${scS} sor+oszlop) → DÖNTETLEN!`;
+    }
+  }
+}
+
+/* ============================================================================
+ * 5. SVG TÁBLA RENDERELŐ (3132 × 3132, VALÓDI FESTETT TÁBLAKÉPPEL)
+ * ========================================================================== */
+function polyPts(cx, cy, rad, sides, degOffset = -90) {
+  const pts = [];
+  for (let i = 0; i < sides; i++) {
+    const a = (degOffset * Math.PI / 180) + (i * 2 * Math.PI / sides);
+    pts.push(`${(cx + rad * Math.cos(a)).toFixed(1)},${(cy + rad * Math.sin(a)).toFixed(1)}`);
+  }
+  return pts.join(" ");
+}
+
+function renderPieceSVG(p, isSelected) {
+  // Kanonikus Aranymetszés Digitális Kijelző Szabvány (Q9_NAV_BOARD_V2_2_KIJELZO_MESTER.jpg):
+  // A maja jelek a [100 .. 131.5 px] gyűrűben ülnek -> minden bábu és jelzőgyűrű <= 92 px!
+  const { x, y } = cellCenter(p.r, p.c);
+  const meta = SHAPE_META[p.shape];
+  let fill = "#dde5f0", stroke = meta.stroke, txtCol = "#111827", label = "";
+
+  if (p.metal === "EQUAL") {
+    fill = (p.shape === "CIRCLE") ? "#38bdf8" : "#facc15";
+    stroke = "#0f172a";
+    label = meta.short;
+  } else if (p.metal === "GOLD") {
+    fill = "#ffd23f"; stroke = "#78350f"; label = "A";
+  } else if (p.metal === "BRONZE") {
+    fill = "#cd7f32"; stroke = "#451a03"; txtCol = "#fffbeb"; label = "B";
+  } else {
+    fill = "#e2e8f0"; stroke = meta.stroke; label = "";
+  }
+
+  const selGlow = isSelected
+    ? `<circle cx="${x}" cy="${y}" r="91" fill="none" stroke="#ffffff" stroke-width="9" stroke-dasharray="16 10"/>`
+    : "";
+
+  const sw = 11, haloSw = 18;
+  let body = "";
+  if (p.shape === "CIRCLE") {
+    body = `<circle cx="${x}" cy="${y}" r="68" fill="none" stroke="#111827" stroke-width="${haloSw}"/>
+            <circle cx="${x}" cy="${y}" r="68" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  } else if (p.shape === "SQUARE") {
+    const hs = 61;
+    body = `<rect x="${x - hs}" y="${y - hs}" width="${2 * hs}" height="${2 * hs}" rx="15" fill="none" stroke="#111827" stroke-width="${haloSw}"/>
+            <rect x="${x - hs}" y="${y - hs}" width="${2 * hs}" height="${2 * hs}" rx="15" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  } else if (p.shape === "TRIANGLE") {
+    const pts = polyPts(x, y + 12, 78, 3, -90);
+    body = `<polygon points="${pts}" fill="none" stroke="#111827" stroke-width="${haloSw}" stroke-linejoin="round"/>
+            <polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  } else {
+    const pts = polyPts(x, y, 72, 6, -90);
+    body = `<polygon points="${pts}" fill="none" stroke="#111827" stroke-width="${haloSw}" stroke-linejoin="round"/>
+            <polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  }
+
+  // Piros pecsétgyűrű / Élő Hordozó gyűrű (szigorúan <= 90 px, a maja számokon belül!)
+  let redOverlay = "";
+  if (p.redRing) {
+    if (p.redRingShape === "SQUARE") {
+      redOverlay = `<rect x="${x - 76}" y="${y - 76}" width="152" height="152" rx="20" fill="none" stroke="#ef4444" stroke-width="13"/>`;
+    } else {
+      redOverlay = `<circle cx="${x}" cy="${y}" r="83" fill="none" stroke="#ef4444" stroke-width="13"/>`;
+    }
+  }
+
+  const txt = label
+    ? `<text x="${x}" y="${y + (p.shape === "TRIANGLE" ? 24 : 15)}" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="42" font-weight="900" fill="${txtCol}" pointer-events="none">${label}</text>`
+    : "";
+
+  return `<g class="piece-node" data-piece-id="${p.id}">${selGlow}${body}${redOverlay}${txt}</g>`;
+}
+
+function renderFrameSVG(owner, r, c, isSelected) {
+  // A Bronzkeretek >= 145 px sugáron ülnek -> szigorúan a [100 .. 131.5 px] maja gyűrűn KÍVÜL!
+  const { x, y } = cellCenter(r, c);
+  const col = SHAPE_META[owner].frameCol;
+  const sel = isSelected ? `<rect x="${x - 161}" y="${y - 161}" width="322" height="322" rx="28" fill="none" stroke="#ffffff" stroke-width="10" stroke-dasharray="20 12"/>` : "";
+  let shapeSvg = "";
+  if (owner === "CIRCLE") {
+    shapeSvg = `<circle cx="${x}" cy="${y}" r="147" fill="none" stroke="#261405" stroke-width="18"/>
+                <circle cx="${x}" cy="${y}" r="147" fill="none" stroke="${col}" stroke-width="11"/>
+                <circle cx="${x}" cy="${y}" r="142" fill="none" stroke="#fbd38d" stroke-width="2.5" opacity="0.75"/>`;
+  } else if (owner === "SQUARE") {
+    shapeSvg = `<rect x="${x - 146}" y="${y - 146}" width="292" height="292" rx="22" fill="none" stroke="#261405" stroke-width="18"/>
+                <rect x="${x - 146}" y="${y - 146}" width="292" height="292" rx="22" fill="none" stroke="${col}" stroke-width="11"/>
+                <rect x="${x - 141}" y="${y - 141}" width="282" height="282" rx="19" fill="none" stroke="#fbd38d" stroke-width="2.5" opacity="0.75"/>`;
+  } else if (owner === "TRIANGLE") {
+    shapeSvg = `<rect x="${x - 145}" y="${y - 145}" width="290" height="290" rx="26" fill="none" stroke="#261405" stroke-width="17"/>
+                <rect x="${x - 145}" y="${y - 145}" width="290" height="290" rx="26" fill="none" stroke="${col}" stroke-width="10" stroke-dasharray="28 12"/>
+                <polygon points="${polyPts(x - 122, y - 118, 27, 3, -90)}" fill="${col}" stroke="#261405" stroke-width="5"/>`;
+  } else {
+    const pts = polyPts(x, y, 156, 6, -90);
+    shapeSvg = `<polygon points="${pts}" fill="none" stroke="#261405" stroke-width="18" stroke-linejoin="round"/>
+                <polygon points="${pts}" fill="none" stroke="${col}" stroke-width="11" stroke-linejoin="round"/>`;
+  }
+  return `<g pointer-events="none">${sel}${shapeSvg}</g>`;
+}
+
+function renderPolylineSVG(pts, color, withHopNumbers = false) {
+  if (!pts || pts.length < 2) return "";
+  const svgPts = pts.map(([r, c]) => {
+    const p = cellCenter(r, c);
+    return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+  }).join(" ");
+
+  let badges = "";
+  if (withHopNumbers) {
+    let hop = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [r, c] = pts[i];
+      const p = cellCenter(r, c);
+      if (Number.isInteger(r) && Number.isInteger(c)) {
+        hop++;
+        badges += `<circle cx="${p.x + 92}" cy="${p.y - 92}" r="34" fill="#0f172a" stroke="${color}" stroke-width="6"/>
+                   <text x="${p.x + 92}" y="${p.y - 78}" text-anchor="middle" font-size="40" font-weight="900" fill="#ffffff">${hop}</text>`;
+      } else {
+        badges += `<circle cx="${p.x}" cy="${p.y}" r="22" fill="#ffffff" stroke="${color}" stroke-width="8"/>`;
+      }
+    }
+  }
+
+  return `<g pointer-events="none">
+    <polyline points="${svgPts}" fill="none" stroke="#090d16" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" opacity="0.82"/>
+    <polyline points="${svgPts}" fill="none" stroke="${color}" stroke-width="18" stroke-dasharray="34 18" stroke-linecap="round" stroke-linejoin="round"/>
+    ${badges}
+  </g>`;
+}
+
+function buildSingleBoardSVG(boardIdx, pieces, framesMap, lastArrow, korkigyoStep = null) {
+  const state = ui.states[ui.activeMode];
+  const legalMoves = (!ui.sandbox && ui.selectedUnit && ui.selectedUnit.boardIdx === boardIdx)
+    ? getLegalMovesForUnit(state, ui.selectedUnit)
+    : [];
+
+  // Csoportosítjuk a célmezők szerint
+  const targetMap = {};
+  legalMoves.forEach(m => {
+    const k = `${m.toR},${m.toC}`;
+    if (!targetMap[k]) targetMap[k] = [];
+    targetMap[k].push(m);
+  });
+
+  // Hajnali helycsere célmezők (Mód 4)
+  const relocSet = new Set();
+  if (state.mode === 4 && state.pendingRelocation) {
+    state.pendingRelocation.validCells.forEach(([r, c]) => relocSet.add(`${r},${c}`));
+  }
+
+  let overlays = "";
+
+  // Koordináta-jelvények (R1–R7, C1–C7)
+  if (ui.showCoords) {
+    for (let c = 1; c <= 7; c++) {
+      const { x } = cellCenter(1, c);
+      overlays += `<rect x="${x - 56}" y="300" width="112" height="62" rx="14" fill="rgba(15,23,42,0.88)" stroke="#f6c844" stroke-width="4"/>
+                   <text x="${x}" y="344" text-anchor="middle" font-size="42" font-weight="900" fill="#f6c844">C${c}</text>`;
+    }
+    for (let r = 1; r <= 7; r++) {
+      const { y } = cellCenter(r, 1);
+      overlays += `<rect x="278" y="${y - 31}" width="88" height="62" rx="14" fill="rgba(15,23,42,0.88)" stroke="#f6c844" stroke-width="4"/>
+                   <text x="322" y="${y + 14}" text-anchor="middle" font-size="40" font-weight="900" fill="#f6c844">R${r}</text>`;
+    }
+  }
+
+  // Arab szám-segéd
+  if (ui.showDigits) {
+    for (let r = 1; r <= 7; r++) {
+      for (let c = 1; c <= 7; c++) {
+        const x0 = M22_IX0 + (c - 1) * M22_CELL;
+        const y0 = M22_IY0 + (r - 1) * M22_CELL;
+        const label = (r === 4 && c === 4) ? "0–6" : GRID[`${r},${c}`].vals.join("·");
+        overlays += `<rect x="${x0 + 14}" y="${y0 + 14}" width="128" height="48" rx="10" fill="rgba(15,23,42,0.84)" stroke="#94a3b8" stroke-width="2" pointer-events="none"/>
+                     <text x="${x0 + 78}" y="${y0 + 48}" text-anchor="middle" font-size="32" font-weight="800" fill="#f8fafc" pointer-events="none">${label}</text>`;
+      }
+    }
+  }
+
+  // Körkígyó-kő (Mód 4)
+  if (korkigyoStep !== null) {
+    const kp = getKorkigyoPos(korkigyoStep);
+    overlays += `<g pointer-events="none">
+      <circle cx="${kp.x}" cy="${kp.y}" r="118" fill="#134e4a" stroke="#f6c844" stroke-width="14"/>
+      <text x="${kp.x}" y="${kp.y - 12}" text-anchor="middle" font-size="32" font-weight="900" fill="#99f6e4">KÖRKÍGYÓ</text>
+      <text x="${kp.x}" y="${kp.y + 42}" text-anchor="middle" font-size="48" font-weight="900" fill="#f6c844">${korkigyoStep}/32</text>
+    </g>`;
+  }
+
+  // Legutóbbi lépés nyila
+  const lastArrowSvg = (lastArrow && lastArrow.pts && lastArrow.pts.length >= 2)
+    ? `<g id="lastArrowLayer-${boardIdx}" pointer-events="none">${renderPolylineSVG(lastArrow.pts, lastArrow.color, false)}</g>`
+    : `<g id="lastArrowLayer-${boardIdx}" pointer-events="none"></g>`;
+  overlays += lastArrowSvg;
+
+  // Szabályos célmezők kiemelése
+  Object.entries(targetMap).forEach(([key, mList]) => {
+    const [r, c] = key.split(",").map(Number);
+    const x0 = M22_IX0 + (c - 1) * M22_CELL;
+    const y0 = M22_IY0 + (r - 1) * M22_CELL;
+    const { x, y } = cellCenter(r, c);
+    const isAttack = mList.some(m => m.tag === "HEART_TOUCH" || m.tag === "ECLIPSE" || m.tag === "DAWN_SWAP");
+    const col = isAttack ? "#ef4444" : "#22c55e";
+    overlays += `<g pointer-events="none">
+      <rect x="${x0 + 10}" y="${y0 + 10}" width="${M22_CELL - 20}" height="${M22_CELL - 20}" rx="22"
+            fill="${isAttack ? 'rgba(239,68,68,0.24)' : 'rgba(34,197,94,0.22)'}" stroke="${col}" stroke-width="10"/>
+      <circle cx="${x}" cy="${y}" r="42" fill="${col}" opacity="0.88"/>
+    </g>`;
+  });
+
+  // Mód 3 üres táblás „0. Vak Nyitás” építő segédmezők
+  if (!ui.sandbox && state.mode === 3 && ((state.subPhase === "SETUP_WANDERER" && boardIdx === 0) || (state.subPhase === "SETUP_HUNTER" && boardIdx === 1))) {
+    const b = state.boards[boardIdx];
+    const usedR = new Set(b.pieces.map(p => p.r));
+    const usedC = new Set(b.pieces.map(p => p.c));
+    if (b.pieces.length < 7) {
+      for (let r = 1; r <= 7; r++) {
+        for (let c = 1; c <= 7; c++) {
+          if (!usedR.has(r) && !usedC.has(c)) {
+            const x0 = M22_IX0 + (c - 1) * M22_CELL;
+            const y0 = M22_IY0 + (r - 1) * M22_CELL;
+            overlays += `<rect x="${x0 + 12}" y="${y0 + 12}" width="${M22_CELL - 24}" height="${M22_CELL - 24}" rx="22"
+                               fill="rgba(34,197,94,0.16)" stroke="#22c55e" stroke-width="8" pointer-events="none"/>`;
+          }
+        }
+      }
+    } else if (!b.frame) {
+      const g = b.pieces.find(p => p.metal === "GOLD");
+      const br = b.pieces.find(p => p.metal === "BRONZE");
+      const dist = rowDistNorthToSouth(g.r, br.r);
+      for (let r = 1; r <= 7; r++) {
+        for (let c = 1; c <= 7; c++) {
+          if (r === 4 && c === 4) continue;
+          if (GRID[`${r},${c}`].vals.includes(dist)) {
+            const x0 = M22_IX0 + (c - 1) * M22_CELL;
+            const y0 = M22_IY0 + (r - 1) * M22_CELL;
+            overlays += `<rect x="${x0 + 12}" y="${y0 + 12}" width="${M22_CELL - 24}" height="${M22_CELL - 24}" rx="22"
+                               fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="10" pointer-events="none"/>`;
+          }
+        }
+      }
+    }
+  }
+
+  // Hajnali helycsere visszahelyezési mezők kiemelése
+  relocSet.forEach(key => {
+    const [r, c] = key.split(",").map(Number);
+    const x0 = M22_IX0 + (c - 1) * M22_CELL;
+    const y0 = M22_IY0 + (r - 1) * M22_CELL;
+    overlays += `<rect x="${x0 + 10}" y="${y0 + 10}" width="${M22_CELL - 20}" height="${M22_CELL - 20}" rx="22"
+                       fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="12" pointer-events="none"/>`;
+  });
+
+  // Bábuk kirajzolása
+  pieces.forEach(p => {
+    const isSel = ui.selectedUnit && ui.selectedUnit.boardIdx === boardIdx && ui.selectedUnit.kind === "PIECE" && ui.selectedUnit.id === p.id;
+    overlays += renderPieceSVG(p, isSel);
+  });
+
+  // Bronzkeretek kirajzolása
+  Object.entries(framesMap).forEach(([owner, fPos]) => {
+    if (!fPos) return;
+    const isSel = ui.selectedUnit && ui.selectedUnit.boardIdx === boardIdx && ui.selectedUnit.kind === "FRAME" && ui.selectedUnit.owner === owner;
+    overlays += renderFrameSVG(owner, fPos.r, fPos.c, isSel);
+  });
+
+  // Élő biliárd-útvonal előnézeti réteg (DOM-csere nélkül frissül!)
+  let initialHoverSvg = "";
+  if (ui.hoveredMove && ui.hoveredMove.unit.boardIdx === boardIdx) {
+    const col = ui.hoveredMove.rail === "YELLOW" ? "#facc15" : (ui.hoveredMove.rail === "PURPLE" ? "#e879f9" : "#34d399");
+    initialHoverSvg = renderPolylineSVG(ui.hoveredMove.pts, col, true);
+  }
+  overlays += `<g id="hoverLayer-${boardIdx}" pointer-events="none">${initialHoverSvg}</g>`;
+
+  // Láthatatlan interaktív kattintó-rács (7×7)
+  let hitGrid = "";
+  for (let r = 1; r <= 7; r++) {
+    for (let c = 1; c <= 7; c++) {
+      const x0 = M22_IX0 + (c - 1) * M22_CELL;
+      const y0 = M22_IY0 + (r - 1) * M22_CELL;
+      hitGrid += `<rect class="clickable-cell" data-board="${boardIdx}" data-r="${r}" data-c="${c}"
+                        x="${x0}" y="${y0}" width="${M22_CELL}" height="${M22_CELL}" fill="transparent"/>`;
+    }
+  }
+
+  return `<svg class="board-svg" viewBox="0 0 3132 3132" xmlns="http://www.w3.org/2000/svg">
+    <image href="${BOARD_IMAGE_HREF}" x="0" y="0" width="3132" height="3132" decoding="async"/>
+    ${overlays}
+    ${hitGrid}
+  </svg>`;
+}
+
+/* ============================================================================
+ * 6. FELÜLET RENDERELÉSE ÉS ESEMÉNYKEZELÉS
+ * ========================================================================== */
+function renderAll() {
+  const state = ui.states[ui.activeMode];
+  const ws = document.getElementById("workspace");
+  const boardsArea = document.getElementById("boardsArea");
+  const sidebar = document.getElementById("sidebar");
+
+  document.querySelectorAll(".mode-tab").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.mode) === ui.activeMode);
+  });
+  document.getElementById("btnCoords").textContent = `Koordináták: ${ui.showCoords ? "BE" : "KI"}`;
+  document.getElementById("btnCoords").classList.toggle("toggle-on", ui.showCoords);
+  document.getElementById("btnDigits").textContent = `Arab számok: ${ui.showDigits ? "BE" : "KI"}`;
+  document.getElementById("btnDigits").classList.toggle("toggle-on", ui.showDigits);
+  document.getElementById("btnSandbox").textContent = `✋ Szabad Bemutató: ${ui.sandbox ? "BE" : "KI"}`;
+  document.getElementById("btnSandbox").classList.toggle("sandbox-on", ui.sandbox);
+  document.getElementById("btnUndo").disabled = (ui.histories[ui.activeMode].length === 0);
+
+  /* TÁBLÁK RENDERELÉSE */
+  if (state.mode === 3) {
+    ws.classList.add("dual-mode");
+    const showSecret = state.hideCommands;
+    const hideB0 = showSecret && (state.subPhase === "PLAN_HUNTER" || state.subPhase === "SETUP_HUNTER");
+    const hideB1 = showSecret && (state.subPhase === "PLAN_WANDERER" || state.subPhase === "SETUP_WANDERER");
+    const b0 = hideB0 ? state.draftBaseBoards[0] : state.boards[0];
+    const b1 = hideB1 ? state.draftBaseBoards[1] : state.boards[1];
+    boardsArea.innerHTML = `
+      <div class="board-wrap">
+        <div class="board-caption">${b0.title} ${(state.subPhase === "PLAN_WANDERER" || state.subPhase === "SETUP_WANDERER") ? " • [Aktív]" : ""}</div>
+        ${buildSingleBoardSVG(0, b0.pieces, { CIRCLE: b0.frame }, b0.lastArrow, null)}
+      </div>
+      <div class="board-wrap">
+        <div class="board-caption">${b1.title} ${(state.subPhase === "PLAN_HUNTER" || state.subPhase === "SETUP_HUNTER") ? " • [Aktív]" : ""}</div>
+        ${buildSingleBoardSVG(1, b1.pieces, { SQUARE: b1.frame }, b1.lastArrow, null)}
+      </div>
+    `;
+  } else {
+    ws.classList.remove("dual-mode");
+    boardsArea.innerHTML = `
+      <div class="board-wrap">
+        ${buildSingleBoardSVG(0, state.pieces, state.frames, state.lastArrow, state.mode === 4 ? state.korkigyo : null)}
+      </div>
+    `;
+  }
+
+  /* OLDALSÁV FELÉPÍTÉSE */
+  sidebar.innerHTML = buildSidebarHTML(state);
+  bindDynamicEvents();
+}
+
+function hasAnyValidCommandM3(baseBoard) {
+  const f = baseBoard.frame;
+  const fVals = GRID[`${f.r},${f.c}`].vals;
+  const reachFrames = [];
+  if (fVals.includes(0) && !(f.r === 4 && f.c === 4)) reachFrames.push([f.r, f.c]);
+  fVals.filter(v => v >= 1).forEach(st => {
+    DIAG_DIRS.forEach(d => {
+      const poly = computeBilliardPolyline(f.r, f.c, d.vr, d.vc, st);
+      if (!(poly.endR === 4 && poly.endC === 4)) reachFrames.push([poly.endR, poly.endC]);
+    });
+  });
+
+  // 1) Csak Bronzkeret-lépés
+  const curW = evaluateWorld(baseBoard.pieces, baseBoard.frame, baseBoard.owner);
+  if (curW.sevenBySeven && curW.rowDist >= 1) {
+    if (reachFrames.some(([fr, fc]) => GRID[`${fr},${fc}`].vals.includes(curW.rowDist))) return true;
+  }
+
+  // 2) Csak Vezérbábu VAGY Vezérbábu + Bronzkeret együtt
+  const sealedRows = new Set(baseBoard.pieces.filter(x => x.redRing).map(x => x.r));
+  const sealedCols = new Set(baseBoard.pieces.filter(x => x.redRing).map(x => x.c));
+
+  for (const p of baseBoard.pieces) {
+    if (p.redRing) continue;
+    const pVals = GRID[`${p.r},${p.c}`].vals;
+    const targets = [];
+    if (pVals.includes(0) && !sealedRows.has(p.r) && !sealedCols.has(p.c)) targets.push([p.r, p.c]);
+    pVals.filter(v => v >= 1).forEach(st => {
+      DIAG_DIRS.forEach(d => {
+        const poly = computeBilliardPolyline(p.r, p.c, d.vr, d.vc, st);
+        if (!sealedRows.has(poly.endR) && !sealedCols.has(poly.endC)) targets.push([poly.endR, poly.endC]);
+      });
+    });
+
+    for (const [tr, tc] of targets) {
+      const sim = deepClone(baseBoard.pieces);
+      const leader = sim.find(x => x.id === p.id);
+      if (!(tr === p.r && tc === p.c)) {
+        const occ = sim.find(x => x.r === tr && x.c === tc);
+        if (occ) {
+          occ.r = p.r; occ.c = p.c;
+          leader.r = tr; leader.c = tc;
+        } else {
+          const rm = sim.find(x => x.r === tr && x.id !== leader.id);
+          const cm = sim.find(x => x.c === tc && x.id !== leader.id);
+          leader.r = tr; leader.c = tc;
+          if (rm) rm.r = p.r;
+          if (cm) cm.c = p.c;
+        }
+      }
+      const wStay = evaluateWorld(sim, baseBoard.frame, baseBoard.owner);
+      if (wStay.isCompleteWorld) return true;
+      if (wStay.sevenBySeven && wStay.rowDist >= 1) {
+        if (reachFrames.some(([fr, fc]) => GRID[`${fr},${fc}`].vals.includes(wStay.rowDist))) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function buildWorldCardHTML(title, w, extraLine = "", isActive = false, hasFrame = true) {
+  const ready = hasFrame ? w.isCompleteWorld : w.sevenBySeven;
+  const cls = `world-box ${ready ? "ready" : ""} ${isActive ? "active-turn" : ""}`;
+  const badge = ready
+    ? `<span class="badge badge-ok">✓ KÉSZ VILÁG</span>`
+    : `<span class="badge badge-wait">Sor: ${w.rowCount}/7 • Oszlop: ${w.colCount}/7</span>`;
+  let frameLine = "";
+  if (hasFrame) {
+    const fStatus = w.frameOnCenter
+      ? `<span class="badge badge-err">R4:C4 TILOS!</span>`
+      : w.rowDist === null
+      ? `<span class="badge badge-wait">Épül...</span>`
+      : w.rowDist === 0
+      ? `<span class="badge badge-wait">Induló 0 (1–6 kell)</span>`
+      : w.frameOk
+      ? `<span class="badge badge-ok">✓ Egyezik</span>`
+      : `<span class="badge badge-err">✗ Eltér</span>`;
+    const rdTxt = (w.rowDist === null) ? "—" : w.rowDist;
+    const fvTxt = w.frameVals.length ? `{${w.frameVals.join(", ")}}` : "—";
+    frameLine = `<div style="margin-top:3px;color:#cbd5e1;">Arany–Bronz sortávolság: <b>${rdTxt}</b> • Keret mezője: <b>${fvTxt}</b> ${fStatus}</div>`;
+  }
+  return `<div class="${cls}">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <b style="color:#f8fafc;">${title}</b>
+      ${badge}
+    </div>
+    ${frameLine}
+    ${extraLine ? `<div style="margin-top:3px;color:#94a3b8;">${extraLine}</div>` : ""}
+  </div>`;
+}
+
+function buildSidebarHTML(state) {
+  let html = "";
+
+  /* 1. ÁLLAPOTSÁV */
+  if (ui.sandbox) {
+    html += `<div class="status-banner warn">
+      ✋ <b>SZABAD BEMUTATÓ (HOMOKOZÓ) AKTÍV:</b> Kattints bármely bábura vagy Bronzkeretre, majd kattints bármelyik mezőre az azonnali áthelyezéshez!
+    </div>`;
+  } else if (state.gameOver || state.winnerText) {
+    html += `<div class="status-banner win">${state.winnerText}</div>`;
+  } else if (state.mode === 4 && state.pendingRelocation) {
+    const oppName = SHAPE_META[state.pendingRelocation.displacedOwner].name;
+    html += `<div class="status-banner warn">
+      🌅 <b>HAJNALI HELYCSERE VISSZAHELYEZÉS:</b> Kattints egy kékkel jelölt szabad mezőre <b>${oppName}</b> kezdő-/tartaléksorában a kiszorított Ezüst lehelyezéséhez!
+    </div>`;
+  } else if (state.mode === 3) {
+    let phaseTxt = "";
+    if (state.subPhase === "SETUP_WANDERER" || state.subPhase === "SETUP_HUNTER") {
+      const b = state.boards[state.subPhase === "SETUP_WANDERER" ? 0 : 1];
+      const who = state.subPhase === "SETUP_WANDERER" ? "1. VÁNDOR (bal tábla)" : "2. VADÁSZ (jobb tábla)";
+      const nextItem = b.pieces.length === 0 ? "ARANY (A) bábut"
+        : b.pieces.length === 1 ? "BRONZ (B) bábut"
+        : b.pieces.length < 7 ? `${b.pieces.length - 1}/5. EZÜST bábut`
+        : !b.frame ? "BRONZKERETET (sárga mezőre!)"
+        : "Kész! Kattints a Rögzítés gombra!";
+      phaseTxt = `<b>0. Vak Nyitás építése — ${who}:</b> helyezd le a(z) <b>${nextItem}</b>!`;
+    } else if (state.subPhase === "READY_OPENING") {
+      phaseTxt = `<b>0. Vak Nyitás — Mindkét induló világ kész!</b> Kattints a nyitó felfedés gombra!`;
+    } else if (state.subPhase === "PLAN_WANDERER") {
+      phaseTxt = `<b>${state.round}/9. kör — 1. VÁNDOR (Kör)</b> állítja össze a parancsát a bal táblán.`;
+    } else if (state.subPhase === "PLAN_HUNTER") {
+      phaseTxt = `<b>${state.round}/9. kör — 2. VADÁSZ (Négyzet)</b> állítja össze a parancsát a jobb táblán.`;
+    } else {
+      phaseTxt = `<b>${state.round}/9. kör — Mindkét parancs kész!</b> Kattints a közös felfedés és kiértékelés gombra!`;
+    }
+    html += `<div class="status-banner">${phaseTxt}</div>`;
+  } else {
+    const pName = SHAPE_META[state.turnOwner].name;
+    html += `<div class="status-banner">
+      <b>${state.round}. kör • Soron következik: ${pName}</b><br/>
+      <span style="font-size:12px;font-weight:500;color:#dbeafe;">Kattints egy saját bábura${state.mode >= 2 ? " vagy a saját Bronzkeretedre" : ""}, majd válassz zöld célmezőt!</span>
+    </div>`;
+  }
+
+  /* 2. MÓD-SPECIFIKUS BEÁLLÍTÁSOK ÉS GYORSGOMBOK */
+  if (state.mode === 1) {
+    html += `<div class="card">
+      <div class="card-hdr"><span>Gyors Előbeállítások (1. füzet)</span></div>
+      <div class="presets-row">
+        <button class="btn ${state.preset === 'standard' ? 'toggle-on' : ''}" data-preset1="standard">2 fős Csillagfutam</button>
+        <button class="btn ${state.preset === 'warmup' ? 'toggle-on' : ''}" data-preset1="warmup">0. Közös Bemelegítés (7 bábu)</button>
+      </div>
+    </div>`;
+    const wC = evaluateWorld(state.pieces, null, "CIRCLE");
+    const allCards = [buildWorldCardHTML("Kör (Dél)", wC, "", state.turnOwner === "CIRCLE", false)];
+    if (state.preset !== "warmup") {
+      const wS = evaluateWorld(state.pieces, null, "SQUARE");
+      allCards.push(buildWorldCardHTML("Négyzet (Észak)", wS, "", state.turnOwner === "SQUARE", false));
+    }
+    html += `<div class="card"><div class="card-hdr"><span>7 sor + 7 oszlop Állapot</span></div><div class="world-grid">${allCards.join("")}</div></div>`;
+  }
+
+  if (state.mode === 2) {
+    html += `<div class="card">
+      <div class="card-hdr"><span>Felállások és Mai Élő Játékunk (2. füzet)</span></div>
+      <div class="presets-row">
+        <button class="btn ${state.preset === '2set' ? 'toggle-on' : ''}" data-preset2="2set">Kezdő 2 készlet</button>
+        <button class="btn ${state.preset === '3set' ? 'toggle-on' : ''}" data-preset2="3set">Haladó 3 fő (Perem)</button>
+        <button class="btn ${state.preset === '4set' ? 'toggle-on' : ''}" data-preset2="4set">Haladó 4 fő (Perem)</button>
+        <button class="btn gold ${state.preset === 'live7261' ? 'toggle-on' : ''}" data-preset2="live7261">★ Mai véghajrá (IMG_7261)</button>
+        <button class="btn green ${state.preset === 'live7264' ? 'toggle-on' : ''}" data-preset2="live7264">★ Mai 2/2 Csúcs (IMG_7264)</button>
+      </div>
+    </div>`;
+
+    let readyCount = 0;
+    const cards = state.turnOrder.map(ow => {
+      const w = evaluateWorld(state.pieces, state.frames[ow], ow);
+      if (w.isCompleteWorld) readyCount++;
+      return buildWorldCardHTML(
+        `${SHAPE_META[ow].name} (Keret: R${state.frames[ow].r}:C${state.frames[ow].c})`,
+        w, "", state.turnOwner === ow, true
+      );
+    });
+    const total = state.turnOrder.length;
+    const peakText = total === 2
+      ? (readyCount === 2 ? "🏆 2/2 = TELJES TEREMTÉS (Ezüst Csúcs)!" : readyCount === 1 ? "✨ 1/2 = Hajnali Siker (Bronz Csúcs)!" : "0/2 kész világ")
+      : `${readyCount}/${total} kész világ a táblán`;
+
+    const activeWorld = evaluateWorld(state.pieces, state.frames[state.turnOwner], state.turnOwner);
+    const restBtn = (!state.gameOver && activeWorld.isCompleteWorld)
+      ? `<button class="btn green" id="btnRestTeammate" style="margin-top:6px;width:100%;">✓ Élő Csapattárs: ${SHAPE_META[state.turnOwner].name} pihen ebben a körben</button>`
+      : "";
+
+    html += `<div class="card">
+      <div class="card-hdr"><span>Kooperatív Csúcsok</span><span>${peakText}</span></div>
+      <div class="world-grid">${cards.join("")}</div>
+      ${restBtn}
+    </div>`;
+  }
+
+  if (state.mode === 3) {
+    const wW = evaluateWorld(state.boards[0].pieces, state.boards[0].frame, "CIRCLE");
+    const wH = evaluateWorld(state.boards[1].pieces, state.boards[1].frame, "SQUARE");
+    const sealCount = state.boards[0].pieces.filter(p => p.redRing).length;
+    const goldPiece = state.boards[0].pieces.find(p => p.metal === "GOLD");
+
+    html += `<div class="card">
+      <div class="card-hdr"><span>Beállítás és 0. Vak Nyitás (3. füzet)</span></div>
+      <div class="presets-row">
+        <button class="btn ${state.preset === 'empty0' ? 'toggle-on' : ''}" data-preset3="empty0">Üres tábla (0. Vak Nyitás)</button>
+        <button class="btn ${state.preset === 'random0' ? 'toggle-on' : ''}" data-preset3="random0">🎲 Véletlen 0. világok</button>
+        <button class="btn ${state.preset === 'default0' ? 'toggle-on' : ''}" data-preset3="default0">Alap 0. világok</button>
+        <button class="btn gold ${state.preset === 'sample7' ? 'toggle-on' : ''}" data-preset3="sample7">★ Tankönyvi Mintakör</button>
+        <button class="btn ${state.hideCommands ? 'toggle-on' : ''}" id="btnToggleSecret">Parancs elrejtése: ${state.hideCommands ? "BE" : "KI"}</button>
+      </div>
+    </div>`;
+
+    const activeIdx = state.subPhase === "PLAN_WANDERER" ? 0 : (state.subPhase === "PLAN_HUNTER" ? 1 : -1);
+    const setupIdx = state.subPhase === "SETUP_WANDERER" ? 0 : (state.subPhase === "SETUP_HUNTER" ? 1 : -1);
+    let cmdControls = "";
+    if (!state.gameOver && setupIdx !== -1) {
+      const sb = state.boards[setupIdx];
+      const sw = setupIdx === 0 ? wW : wH;
+      const setupComplete = (sb.frame !== null && sw.isCompleteWorld);
+      cmdControls = `
+        <div style="margin-top:6px;padding:7px;background:#111827;border-radius:6px;font-size:12px;">
+          <div>Felhelyezett bábuk: <b>${sb.pieces.length}/7</b> • Bronzkeret: <b>${sb.frame ? `R${sb.frame.r}:C${sb.frame.c}` : "még nincs"}</b></div>
+          <div style="display:flex;gap:6px;margin-top:7px;">
+            <button class="btn" id="btnClearSetup0">Tábla ürítése</button>
+            <button class="btn green" id="btnLockSetup0" ${setupComplete ? "" : "disabled"} style="flex:1;">✓ 0. világ rögzítése</button>
+          </div>
+        </div>`;
+    } else if (!state.gameOver && state.subPhase === "READY_OPENING") {
+      cmdControls = `<button class="btn gold" id="btnRevealOpening0" style="margin-top:8px;width:100%;padding:9px;font-size:13.5px;">
+        ⚡ 0. VAK NYITÁS FELFEDÉSE (PECSÉTELÉS + FELOLDÁS → 1. KÖR)!
+      </button>`;
+    } else if (!state.gameOver && activeIdx !== -1) {
+      const curBoard = state.boards[activeIdx];
+      const baseBoard = state.draftBaseBoards[activeIdx];
+      const stuck = !hasAnyValidCommandM3(baseBoard);
+      const curCmd = state.commands[activeIdx];
+      const curW = activeIdx === 0 ? wW : wH;
+      const hasAnyMove = curCmd.movedLeader || curCmd.movedFrame;
+      const canLock = hasAnyMove && curW.isCompleteWorld;
+      cmdControls = `
+        <div style="margin-top:6px;padding:7px;background:#111827;border-radius:6px;font-size:12px;">
+          <div><b>Vezérbábu:</b> ${curCmd.leaderText || "— (nincs kiválasztva)"}</div>
+          <div style="margin-top:2px;"><b>Bronzkeret:</b> ${curCmd.frameText || `— (marad R${curBoard.frame.r}:C${curBoard.frame.c}-n)`}</div>
+          <div style="display:flex;gap:6px;margin-top:7px;">
+            <button class="btn" id="btnResetDraft">Parancs törlése</button>
+            <button class="btn" id="btnSelectFrameM3" ${curCmd.movedFrame ? "disabled" : ""}>Keret kiválasztása</button>
+            <button class="btn green" id="btnLockCmd" ${canLock ? "" : "disabled"} style="flex:1;">✓ Parancs lezárása</button>
+          </div>
+          ${stuck ? `<button class="btn sandbox-on" id="btnStuckM3" style="margin-top:6px;width:100%;">⚠️ Beszorulás rögzítése (nincs szabályos parancscsomag)</button>` : ""}
+          ${!curW.isCompleteWorld ? `<div style="color:#fca5a5;margin-top:5px;">⚠️ A kör végén érvényes 7-csillagos világnak kell állnia (sortávolság = ${curW.rowDist} legyen a kereten)!</div>` : ""}
+        </div>`;
+    } else if (!state.gameOver && state.subPhase === "READY_REVEAL") {
+      cmdControls = `<button class="btn gold" id="btnRevealM3" style="margin-top:8px;width:100%;padding:9px;font-size:13.5px;">
+        ⚡ 4–5–6. LÉPÉS: FELFEDÉS, PECSÉTELÉS ÉS FELOLDÁS!
+      </button>`;
+    }
+
+    const f0Txt = state.boards[0].frame ? `R${state.boards[0].frame.r}:C${state.boards[0].frame.c}` : "—";
+    const f1Txt = state.boards[1].frame ? `R${state.boards[1].frame.r}:C${state.boards[1].frame.c}` : "—";
+    html += `<div class="card">
+      <div class="card-hdr"><span>Parancslap és Pecsétek (${sealCount}/7)</span><span>Vándor Arany: ${goldPiece && goldPiece.redRing ? "🔴 PECSÉTES" : "🟢 SZABAD"}</span></div>
+      <div class="world-grid">
+        ${buildWorldCardHTML(`Vándor (Keret: ${f0Txt})`, wW, "", (activeIdx === 0 || setupIdx === 0), true)}
+        ${buildWorldCardHTML(`Vadász (Keret: ${f1Txt})`, wH, "", (activeIdx === 1 || setupIdx === 1), true)}
+      </div>
+      ${cmdControls}
+    </div>`;
+  }
+
+  if (state.mode === 4) {
+    const wC = evaluateWorld(state.pieces, state.frames.CIRCLE, "CIRCLE");
+    const wS = evaluateWorld(state.pieces, state.frames.SQUARE, "SQUARE");
+    const preGameSetup = (state.round === 1 && state.turnOwner === "CIRCLE" && ui.histories[4].length === 0)
+      ? `<div class="card">
+          <div class="card-hdr"><span>Bronz (B) kezdőhelye az 1. lépés előtt</span></div>
+          <div style="font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span>Kör (R7): <select id="selCBronze" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:4px;padding:2px 4px;">
+              ${[1,2,3,5,6,7].map(c => `<option value="${c}" ${state.cBronzeCol === c ? "selected" : ""}>R7:C${c}</option>`).join("")}
+            </select></span>
+            <span>Négyzet (R1): <select id="selSBronze" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:4px;padding:2px 4px;">
+              ${[1,2,3,5,6,7].map(c => `<option value="${c}" ${state.sBronzeCol === c ? "selected" : ""}>R1:C${c}</option>`).join("")}
+            </select></span>
+          </div>
+        </div>`
+      : "";
+
+    html += preGameSetup;
+    html += `<div class="card">
+      <div class="card-hdr">
+        <span>Körkígyó: ${state.korkigyo}/32</span>
+        <span>Állásismétlés: ${state.currentRepCount}/3×</span>
+      </div>
+      <div class="world-grid">
+        ${buildWorldCardHTML(`Kör • Dél (Keret: R${state.frames.CIRCLE.r}:C${state.frames.CIRCLE.c})`, wC, `Tábla mellett pihenő Ezüst: ${state.sidelined.CIRCLE} db`, state.turnOwner === "CIRCLE", true)}
+        ${buildWorldCardHTML(`Négyzet • Észak (Keret: R${state.frames.SQUARE.r}:C${state.frames.SQUARE.c})`, wS, `Tábla mellett pihenő Ezüst: ${state.sidelined.SQUARE} db`, state.turnOwner === "SQUARE", true)}
+      </div>
+    </div>`;
+  }
+
+  /* 3. KIJELÖLT ELEM ÉS SZABÁLYOS LÉPÉSEK PANEL */
+  if (ui.sandbox) {
+    let sbTools = `<div style="font-size:12px;color:#cbd5e1;">Kattints egy bábura vagy keretre a táblán, majd kattints a kívánt célmezőre!</div>`;
+    if (ui.selectedUnit && ui.selectedUnit.kind === "PIECE" && (state.mode === 3 || state.mode === 4)) {
+      sbTools += `<button class="btn" id="btnToggleRedSandbox" style="margin-top:6px;">🔴 Piros gyűrű ki-/bekapcsolása a kijelölt bábun</button>`;
+    }
+    html += `<div class="card"><div class="card-hdr"><span>Homokozó Eszközök</span></div>${sbTools}</div>`;
+  } else if (!state.gameOver && !state.pendingRelocation) {
+    // Gyors keretkiválasztó gomb Mód 2 és Mód 4 alatt (ha a keret bábu fölött áll, egy kattintással választható!)
+    let quickFrameBtn = "";
+    if (state.mode === 2 || state.mode === 4) {
+      const fPos = state.frames[state.turnOwner];
+      const isFSel = ui.selectedUnit && ui.selectedUnit.kind === "FRAME" && ui.selectedUnit.owner === state.turnOwner;
+      quickFrameBtn = `<button class="btn ${isFSel ? 'toggle-on' : ''}" id="btnQuickSelectFrame">
+        Bronzkeret kijelölése (R${fPos.r}:C${fPos.c})
+      </button>`;
+    }
+
+    // Kényszerű kimaradás ellenőrzése (Mód 1, 2, 4)
+    let skipBtn = "";
+    if (state.mode === 1 || state.mode === 2 || state.mode === 4) {
+      const allM = getAllLegalMovesForActivePlayer(state);
+      if (allM.length === 0) {
+        skipBtn = `<button class="btn warn" id="btnForcedSkip" style="width:100%;margin-top:6px;">⚠️ Nincs szabályos lépés — Kényszerű kimaradás rögzítése</button>`;
+      }
+    }
+
+    const selMoves = ui.selectedUnit ? getLegalMovesForUnit(state, ui.selectedUnit) : [];
+    const pills = selMoves.map((m, idx) => {
+      const rCls = m.rail === "YELLOW" ? "yellow-rail" : (m.rail === "PURPLE" ? "purple-rail" : "");
+      const cCls = (m.tag === "HEART_TOUCH" || m.tag === "ECLIPSE" || m.tag === "DAWN_SWAP") ? "capture" : "";
+      const tagBadge = m.tag === "HEART_TOUCH" ? " ⚡SZÍV" : m.tag === "ECLIPSE" ? " 🔴TAKAR" : m.tag === "DAWN_SWAP" ? " 🌅CSERE" : m.tag === "SWAP" ? " ⇄" : m.tag === "SLIDE" ? " △" : "";
+      return `<button class="move-pill ${rCls} ${cCls}" data-move-idx="${idx}">
+        ${m.steps} ${m.dirLabel} → R${m.toR}:C${m.toC}${tagBadge}
+      </button>`;
+    }).join("");
+
+    html += `<div class="card">
+      <div class="card-hdr">
+        <span>Választható Szabályos Lépések ${ui.selectedUnit ? `(${selMoves.length})` : ""}</span>
+        ${quickFrameBtn}
+      </div>
+      ${selMoves.length > 0
+        ? `<div class="moves-list">${pills}</div>`
+        : `<div style="font-size:12px;color:#94a3b8;">${ui.selectedUnit ? "Erről a mezőről nincs szabályos lépése ennek az elemnek." : "Válassz ki egy saját bábut (vagy Bronzkeretet) a táblán!"}</div>`}
+      ${skipBtn}
+    </div>`;
+  }
+
+  /* 4. LÉPÉSNAPLÓ */
+  html += `<div class="card" style="flex:1 1 auto;">
+    <div class="card-hdr"><span>Lépésnapló</span></div>
+    <div class="log-box">
+      ${state.log.slice(0, 30).map(l => `<div class="log-entry">${l}</div>`).join("")}
+    </div>
+  </div>`;
+
+  return html;
+}
+
+/* ============================================================================
+ * 7. KATTINTÁSOK ÉS INTERAKCIÓK BEKÖTÉSE
+ * ========================================================================== */
+function handleBoardCellClick(boardIdx, r, c) {
+  const state = ui.states[ui.activeMode];
+
+  /* HOMOKOZÓ (SZABAD BEMUTATÓ) MÓD */
+  if (ui.sandbox) {
+    const pieces = (state.mode === 3) ? state.boards[boardIdx].pieces : state.pieces;
+    const frames = (state.mode === 3)
+      ? { [state.boards[boardIdx].owner]: state.boards[boardIdx].frame }
+      : state.frames;
+
+    if (!ui.selectedUnit || ui.selectedUnit.boardIdx !== boardIdx) {
+      const pHere = pieces.find(p => p.r === r && p.c === c);
+      const fEntry = Object.entries(frames).find(([, fp]) => fp && fp.r === r && fp.c === c);
+      if (pHere) {
+        ui.selectedUnit = { boardIdx, kind: "PIECE", id: pHere.id };
+      } else if (fEntry) {
+        ui.selectedUnit = { boardIdx, kind: "FRAME", owner: fEntry[0] };
+      }
+      renderAll();
+      return;
+    }
+
+    // Ha ugyanarra a mezőre kattintunk újra, és van rajta keret is, váltsunk át a keretre (vagy töröljük a kijelölést)!
+    const fEntryHere = Object.entries(frames).find(([, fp]) => fp && fp.r === r && fp.c === c);
+    if (ui.selectedUnit.kind === "PIECE") {
+      const selP = pieces.find(p => p.id === ui.selectedUnit.id);
+      if (selP && selP.r === r && selP.c === c) {
+        if (fEntryHere) {
+          ui.selectedUnit = { boardIdx, kind: "FRAME", owner: fEntryHere[0] };
+        } else {
+          ui.selectedUnit = null;
+        }
+        renderAll();
+        return;
+      }
+      pushHistory();
+      const otherP = pieces.find(p => p.r === r && p.c === c);
+      if (otherP) { otherP.r = selP.r; otherP.c = selP.c; }
+      selP.r = r; selP.c = c;
+      ui.selectedUnit = null;
+      renderAll();
+      return;
+    } else {
+      const ow = ui.selectedUnit.owner;
+      const curF = frames[ow];
+      if (curF.r === r && curF.c === c) {
+        ui.selectedUnit = null;
+        renderAll();
+        return;
+      }
+      pushHistory();
+      if (state.mode === 3) state.boards[boardIdx].frame = { r, c };
+      else state.frames[ow] = { r, c };
+      ui.selectedUnit = null;
+      renderAll();
+      return;
+    }
+  }
+
+  /* SZIGORÚ v1.8.1 JÁTÉKVEZETŐ MÓD */
+  if (state.gameOver) return;
+
+  // Mód 3 üres táblás „0. Vak Nyitás” kattintásos felrakás
+  if (state.mode === 3 && (state.subPhase === "SETUP_WANDERER" || state.subPhase === "SETUP_HUNTER")) {
+    const reqIdx = state.subPhase === "SETUP_WANDERER" ? 0 : 1;
+    if (boardIdx !== reqIdx) return;
+    const b = state.boards[reqIdx];
+    const usedR = new Set(b.pieces.map(p => p.r));
+    const usedC = new Set(b.pieces.map(p => p.c));
+    if (b.pieces.length < 7) {
+      if (usedR.has(r) || usedC.has(c)) return;
+      pushHistory();
+      const metal = b.pieces.length === 0 ? "GOLD" : (b.pieces.length === 1 ? "BRONZE" : "SILVER");
+      const pid = (reqIdx * 100) + b.pieces.length + 1;
+      b.pieces.push({ id: pid, owner: b.owner, shape: b.owner, metal, r, c, redRing: false });
+      renderAll();
+      return;
+    } else if (!b.frame) {
+      if (r === 4 && c === 4) return;
+      const g = b.pieces.find(p => p.metal === "GOLD");
+      const br = b.pieces.find(p => p.metal === "BRONZE");
+      const dist = rowDistNorthToSouth(g.r, br.r);
+      if (!GRID[`${r},${c}`].vals.includes(dist)) return;
+      pushHistory();
+      b.frame = { r, c };
+      renderAll();
+      return;
+    }
+    return;
+  }
+
+  // Mód 4 Hajnali Helycsere visszahelyezési kattintás
+  if (state.mode === 4 && state.pendingRelocation) {
+    const pr = state.pendingRelocation;
+    if (pr.validCells.some(([vr, vc]) => vr === r && vc === c)) {
+      pushHistory();
+      const newId = Math.max(0, ...state.pieces.map(x => x.id)) + 1;
+      state.pieces.push({
+        id: newId, owner: pr.displacedOwner, shape: pr.displacedOwner, metal: "SILVER",
+        r, c, redRing: false, redRingShape: null
+      });
+      state.log.unshift(`   ↳ ${SHAPE_META[pr.displacedOwner].name} kiszorított Ezüstje visszahelyezve R${r}:C${c}-re.`);
+      state.pendingRelocation = null;
+      finishMode4HalfTurn(state, pr.mover, pr.displacedOwner);
+      renderAll();
+    }
+    return;
+  }
+
+  // Ha már van kijelölt egység, nézzük meg, hogy (r,c) szabályos célmező-e!
+  if (ui.selectedUnit && ui.selectedUnit.boardIdx === boardIdx) {
+    const legal = getLegalMovesForUnit(state, ui.selectedUnit);
+    const matching = legal.filter(m => m.toR === r && m.toC === c);
+
+    // Ha saját mezőre kattintott, ahol bábu ÉS saját keret is áll: váltson bábu <-> keret között, kivéve ha 0-lépést akar!
+    const pieces = (state.mode === 3) ? state.boards[boardIdx].pieces : state.pieces;
+    const activeOwner = (state.mode === 3)
+      ? (state.subPhase === "PLAN_WANDERER" ? "CIRCLE" : "SQUARE")
+      : state.turnOwner;
+    const ownFrame = (state.mode === 3) ? state.boards[boardIdx].frame : state.frames[activeOwner];
+    const ownPieceHere = pieces.find(p => p.owner === activeOwner && p.r === r && p.c === c);
+
+    if (matching.length > 0 && !(ownPieceHere && ownFrame && ownFrame.r === r && ownFrame.c === c && matching[0].fromR === r && matching[0].fromC === c)) {
+      // Válasszuk a legrövidebb lépésszámú szabályos utat erre a célmezőre
+      matching.sort((a, b) => a.steps - b.steps);
+      executeMove(matching[0]);
+      return;
+    }
+  }
+
+  // Különben saját bábu vagy saját Bronzkeret kijelölése az adott mezőn
+  const activeOwner = (state.mode === 3)
+    ? (state.subPhase === "PLAN_WANDERER" ? "CIRCLE" : (state.subPhase === "PLAN_HUNTER" ? "SQUARE" : null))
+    : state.turnOwner;
+  if (!activeOwner) return;
+  if (state.mode === 3 && ((state.subPhase === "PLAN_WANDERER" && boardIdx !== 0) || (state.subPhase === "PLAN_HUNTER" && boardIdx !== 1))) {
+    return;
+  }
+
+  const pieces = (state.mode === 3) ? state.boards[boardIdx].pieces : state.pieces;
+  const ownFrame = (state.mode === 3) ? state.boards[boardIdx].frame : (state.frames ? state.frames[activeOwner] : null);
+  const pHere = pieces.find(p => p.owner === activeOwner && p.r === r && p.c === c);
+  const fHere = ownFrame && ownFrame.r === r && ownFrame.c === c;
+
+  if (pHere && fHere) {
+    // Ha már a bábu volt kijelölve, váltson a keretre; különben a bábura!
+    if (ui.selectedUnit && ui.selectedUnit.kind === "PIECE" && ui.selectedUnit.id === pHere.id) {
+      ui.selectedUnit = { boardIdx, kind: "FRAME", owner: activeOwner };
+    } else {
+      ui.selectedUnit = { boardIdx, kind: "PIECE", id: pHere.id };
+    }
+  } else if (pHere) {
+    ui.selectedUnit = { boardIdx, kind: "PIECE", id: pHere.id };
+  } else if (fHere) {
+    ui.selectedUnit = { boardIdx, kind: "FRAME", owner: activeOwner };
+  } else {
+    ui.selectedUnit = null;
+  }
+  ui.hoveredMove = null;
+  renderAll();
+}
+
+function bindDynamicEvents() {
+  const state = ui.states[ui.activeMode];
+
+  // Táblamező kattintás & célmező hover (DOM újraépítés nélkül!)
+  const legalMoves = (!ui.sandbox && ui.selectedUnit) ? getLegalMovesForUnit(state, ui.selectedUnit) : [];
+  document.querySelectorAll(".clickable-cell").forEach(rect => {
+    const bIdx = Number(rect.dataset.board);
+    const r = Number(rect.dataset.r);
+    const c = Number(rect.dataset.c);
+    rect.addEventListener("click", () => handleBoardCellClick(bIdx, r, c));
+    rect.addEventListener("mouseenter", () => {
+      if (!ui.selectedUnit || ui.sandbox) return;
+      const matches = legalMoves.filter(x => x.unit.boardIdx === bIdx && x.toR === r && x.toC === c);
+      matches.sort((a, b) => a.steps - b.steps);
+      setHoveredMove(matches[0] || null);
+    });
+    rect.addEventListener("mouseleave", () => {
+      if (!ui.selectedUnit || ui.sandbox) return;
+      setHoveredMove(null);
+    });
+  });
+
+  // Oldalsáv lépés-gombok
+  document.querySelectorAll(".move-pill").forEach(btn => {
+    const idx = Number(btn.dataset.moveIdx);
+    btn.addEventListener("mouseenter", () => {
+      setHoveredMove(legalMoves[idx] || null);
+    });
+    btn.addEventListener("mouseleave", () => {
+      setHoveredMove(null);
+    });
+    btn.addEventListener("click", () => {
+      if (legalMoves[idx]) executeMove(legalMoves[idx]);
+    });
+  });
+
+  // Gyors keretkijelölés (Mód 2 / 4)
+  const qf = document.getElementById("btnQuickSelectFrame");
+  if (qf) {
+    qf.addEventListener("click", () => {
+      ui.selectedUnit = { boardIdx: 0, kind: "FRAME", owner: state.turnOwner };
+      ui.hoveredMove = null;
+      renderAll();
+    });
+  }
+
+  // Kényszerű kimaradás
+  const fs = document.getElementById("btnForcedSkip");
+  if (fs) {
+    fs.addEventListener("click", () => {
+      pushHistory();
+      state.consecutiveSkips = (state.consecutiveSkips || 0) + 1;
+      state.log.unshift(`${state.round}. kör • ⚠️ ${SHAPE_META[state.turnOwner].name}: kényszerű kimaradás (0 szabályos lépés).`);
+      if (state.mode === 1) {
+        if (state.consecutiveSkips >= 2) {
+          const wC = evaluateWorld(state.pieces, null, "CIRCLE");
+          const wS = evaluateWorld(state.pieces, null, "SQUARE");
+          state.gameOver = true;
+          state.winnerText = `Kettős beszorulás: ${wC.rowCount + wC.colCount >= wS.rowCount + wS.colCount ? "Kör / Megosztott" : "Négyzet"} győzelem!`;
+        } else if (state.turnOwner === "CIRCLE") {
+          state.turnOwner = "SQUARE";
+        } else {
+          state.round++;
+          state.turnOwner = "CIRCLE";
+        }
+      } else if (state.mode === 2) {
+        const idx = state.turnOrder.indexOf(state.turnOwner);
+        if (idx === state.turnOrder.length - 1) { state.round++; state.turnOwner = state.turnOrder[0]; }
+        else state.turnOwner = state.turnOrder[idx + 1];
+      } else if (state.mode === 4) {
+        if (state.consecutiveSkips >= 2) {
+          resolveMode4EndOf32(state, "Egymás utáni kettős beszorulás!");
+        } else {
+          finishMode4HalfTurn(state, state.turnOwner, null);
+        }
+      }
+      renderAll();
+    });
+  }
+
+  // Mód 1 Presetek
+  document.querySelectorAll("[data-preset1]").forEach(b => {
+    b.addEventListener("click", () => {
+      ui.histories[1] = [];
+      ui.states[1] = createMode1State(b.dataset.preset1);
+      ui.selectedUnit = null;
+      renderAll();
+    });
+  });
+
+  // Mód 2 Presetek + Élő Csapattárs pihenés
+  document.querySelectorAll("[data-preset2]").forEach(b => {
+    b.addEventListener("click", () => {
+      ui.histories[2] = [];
+      ui.states[2] = createMode2State(b.dataset.preset2);
+      ui.selectedUnit = null;
+      renderAll();
+    });
+  });
+  const btnRest = document.getElementById("btnRestTeammate");
+  if (btnRest) {
+    btnRest.addEventListener("click", () => {
+      pushHistory();
+      state.log.unshift(`${state.round}. kör • ✓ ${SHAPE_META[state.turnOwner].name} (Élő Csapattárs) pihen, kész világa változatlanul áll.`);
+      const idx = state.turnOrder.indexOf(state.turnOwner);
+      if (idx === state.turnOrder.length - 1) { state.round++; state.turnOwner = state.turnOrder[0]; }
+      else state.turnOwner = state.turnOrder[idx + 1];
+      ui.selectedUnit = null;
+      renderAll();
+    });
+  }
+
+  // Mód 3 események (Vándor és Vadász)
+  document.querySelectorAll("[data-preset3]").forEach(b => {
+    b.addEventListener("click", () => {
+      ui.histories[3] = [];
+      ui.states[3] = createMode3State(b.dataset.preset3);
+      ui.selectedUnit = null;
+      renderAll();
+    });
+  });
+  const btnSec = document.getElementById("btnToggleSecret");
+  if (btnSec) {
+    btnSec.addEventListener("click", () => {
+      state.hideCommands = !state.hideCommands;
+      renderAll();
+    });
+  }
+  const btnClear0 = document.getElementById("btnClearSetup0");
+  if (btnClear0) {
+    btnClear0.addEventListener("click", () => {
+      pushHistory();
+      const idx = state.subPhase === "SETUP_WANDERER" ? 0 : 1;
+      state.boards[idx].pieces = [];
+      state.boards[idx].frame = null;
+      renderAll();
+    });
+  }
+  const btnLock0 = document.getElementById("btnLockSetup0");
+  if (btnLock0) {
+    btnLock0.addEventListener("click", () => {
+      pushHistory();
+      if (state.subPhase === "SETUP_WANDERER") {
+        state.subPhase = "SETUP_HUNTER";
+      } else {
+        state.subPhase = "READY_OPENING";
+      }
+      renderAll();
+    });
+  }
+  const btnRev0 = document.getElementById("btnRevealOpening0");
+  if (btnRev0) {
+    btnRev0.addEventListener("click", () => {
+      pushHistory();
+      const { openedSeals, unsealed0 } = applyMode3OpeningSeals(
+        state.boards[0].pieces, state.boards[0].frame, state.boards[1].pieces
+      );
+      state.round = 1;
+      state.subPhase = "PLAN_WANDERER";
+      state.draftBaseBoards = deepClone(state.boards);
+      state.log.unshift(
+        `0. Vak Nyitás felfedve! ` +
+        (openedSeals.length ? `🔴 Nyitó pecsétek: ${openedSeals.join(", ")}` : "Nincs nyitó egyezés.") +
+        unsealed0 + ` → Indul az 1. kör!`
+      );
+      const totalSealed = state.boards[0].pieces.filter(p => p.redRing).length;
+      if (totalSealed === 7) {
+        state.gameOver = true;
+        state.winnerText = "🏆 VADÁSZ GYŐZÖTT már a 0. Vak Nyitásnál (7/7 Teljes Pecsétzár)!";
+      }
+      renderAll();
+    });
+  }
+  const btnRD = document.getElementById("btnResetDraft");
+  if (btnRD) {
+    btnRD.addEventListener("click", () => {
+      const idx = state.subPhase === "PLAN_WANDERER" ? 0 : 1;
+      state.boards[idx] = deepClone(state.draftBaseBoards[idx]);
+      state.commands[idx] = { leaderText: "", frameText: "", movedLeader: false, movedFrame: false };
+      ui.selectedUnit = null;
+      renderAll();
+    });
+  }
+  const btnSF3 = document.getElementById("btnSelectFrameM3");
+  if (btnSF3) {
+    btnSF3.addEventListener("click", () => {
+      const idx = state.subPhase === "PLAN_WANDERER" ? 0 : 1;
+      ui.selectedUnit = { boardIdx: idx, kind: "FRAME", owner: state.boards[idx].owner };
+      renderAll();
+    });
+  }
+  const btnStuck3 = document.getElementById("btnStuckM3");
+  if (btnStuck3) {
+    btnStuck3.addEventListener("click", () => {
+      pushHistory();
+      const wandererStuck = !hasAnyValidCommandM3(state.draftBaseBoards[0]);
+      const hunterStuck = !hasAnyValidCommandM3(state.draftBaseBoards[1]);
+      state.gameOver = true;
+      if (wandererStuck && hunterStuck) {
+        state.winnerText = "🤝 DÖNTETLEN — Mindkét fél egyszerre szorult be!";
+      } else if (wandererStuck) {
+        state.winnerText = "🏆 VADÁSZ (Négyzet) GYŐZÖTT — A Vándor beszorult (nem tud szabályos parancscsomagot adni)!";
+      } else {
+        state.winnerText = "🏆 VÁNDOR (Kör) GYŐZÖTT — A Vadász beszorult (nem tud szabályos parancscsomagot adni)!";
+      }
+      state.log.unshift(state.winnerText);
+      renderAll();
+    });
+  }
+  const btnLock = document.getElementById("btnLockCmd");
+  if (btnLock) {
+    btnLock.addEventListener("click", () => {
+      pushHistory();
+      ui.selectedUnit = null;
+      if (state.subPhase === "PLAN_WANDERER") {
+        state.subPhase = "PLAN_HUNTER";
+      } else {
+        state.subPhase = "READY_REVEAL";
+      }
+      renderAll();
+    });
+  }
+  const btnRev = document.getElementById("btnRevealM3");
+  if (btnRev) {
+    btnRev.addEventListener("click", () => {
+      pushHistory();
+      const bW = state.boards[0];
+      const bH = state.boards[1];
+      const cW = state.commands[0];
+      const cH = state.commands[1];
+
+      // 4. lépés: Új piros pecsétek (azonos mező + azonos fém, még nem pecsétes)
+      const newSeals = [];
+      bW.pieces.forEach(wp => {
+        if (wp.redRing) return;
+        const hp = bH.pieces.find(x => x.r === wp.r && x.c === wp.c && x.metal === wp.metal && !x.redRing);
+        if (hp) {
+          wp.redRing = true;
+          hp.redRing = true;
+          newSeals.push(`R${wp.r}:C${wp.c} (${wp.metal === "GOLD" ? "Arany" : wp.metal === "BRONZE" ? "Bronz" : "Ezüst"})`);
+        }
+      });
+
+      // 5. lépés: Vándor Bronzkeretének feloldása!
+      let unsealedTxt = "";
+      const wUnderFrame = bW.pieces.find(p => p.r === bW.frame.r && p.c === bW.frame.c && p.redRing);
+      if (wUnderFrame) {
+        wUnderFrame.redRing = false;
+        // A Vadász tábláján is lekerül a pecsét erről a mezőről!
+        const hSameCell = bH.pieces.find(p => p.r === bW.frame.r && p.c === bW.frame.c && p.redRing);
+        if (hSameCell) hSameCell.redRing = false;
+        unsealedTxt = ` • 🟢 Vándor kerete feloldotta R${bW.frame.r}:C${bW.frame.c} pecsétjét!`;
+      }
+
+      state.log.unshift(
+        `${state.round}. kör felfedés • Vándor: [${cW.leaderText || "—"} | ${cW.frameText || "keret maradt"}] • ` +
+        `Vadász: [${cH.leaderText || "—"} | ${cH.frameText || "keret maradt"}]` +
+        (newSeals.length ? ` • 🔴 Új pecsét: ${newSeals.join(", ")}` : " • Nincs új pecsét") +
+        unsealedTxt
+      );
+
+      // 6. lépés: Győzelmi ellenőrzés!
+      const totalSealed = bW.pieces.filter(p => p.redRing).length;
+      const wGold = bW.pieces.find(p => p.metal === "GOLD");
+      if (totalSealed === 7) {
+        state.gameOver = true;
+        state.winnerText = `🏆 VADÁSZ (Négyzet) GYŐZÖTT a(z) ${state.round}. körben — 7/7 Teljes Pecsétzár a feloldás után is!`;
+      } else if (state.round >= 9) {
+        state.gameOver = true;
+        if (wGold && wGold.redRing) {
+          state.winnerText = "🏆 9. kör vége: A Vándor Arany bábuja PIROS PECSÉTES maradt → VADÁSZ GYŐZÖTT!";
+        } else {
+          state.winnerText = "🏆 9. kör vége: A Vándor Arany bábuja SZABAD maradt → VÁNDOR GYŐZÖTT!";
+        }
+      } else {
+        state.round++;
+        state.subPhase = "PLAN_WANDERER";
+        state.commands = {
+          0: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false },
+          1: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false }
+        };
+        state.draftBaseBoards = deepClone(state.boards);
+      }
+      renderAll();
+    });
+  }
+
+  // Mód 4 Bronz kezdőhely választók
+  const selCB = document.getElementById("selCBronze");
+  const selSB = document.getElementById("selSBronze");
+  if (selCB && selSB) {
+    const updateSetup = () => {
+      ui.states[4] = createMode4State(Number(selCB.value), Number(selSB.value));
+      renderAll();
+    };
+    selCB.addEventListener("change", updateSetup);
+    selSB.addEventListener("change", updateSetup);
+  }
+
+  // Homokozó piros gyűrű kapcsoló
+  const btnRedSb = document.getElementById("btnToggleRedSandbox");
+  if (btnRedSb) {
+    btnRedSb.addEventListener("click", () => {
+      if (!ui.selectedUnit || ui.selectedUnit.kind !== "PIECE") return;
+      pushHistory();
+      const pieces = (state.mode === 3) ? state.boards[ui.selectedUnit.boardIdx].pieces : state.pieces;
+      const p = pieces.find(x => x.id === ui.selectedUnit.id);
+      if (p) {
+        p.redRing = !p.redRing;
+        if (state.mode === 4) p.redRingShape = p.redRing ? (p.owner === "CIRCLE" ? "SQUARE" : "CIRCLE") : null;
+      }
+      renderAll();
+    });
+  }
+}
+
+function setHoveredMove(moveObj) {
+  ui.hoveredMove = moveObj;
+  [0, 1].forEach(bIdx => {
+    const hLayer = document.getElementById(`hoverLayer-${bIdx}`);
+    const lastLayer = document.getElementById(`lastArrowLayer-${bIdx}`);
+    if (!hLayer) return;
+    if (moveObj && moveObj.unit.boardIdx === bIdx) {
+      const col = moveObj.rail === "YELLOW" ? "#facc15" : (moveObj.rail === "PURPLE" ? "#e879f9" : "#34d399");
+      hLayer.innerHTML = renderPolylineSVG(moveObj.pts, col, true);
+      if (lastLayer) lastLayer.style.display = "none";
+    } else {
+      hLayer.innerHTML = "";
+      if (lastLayer) lastLayer.style.display = "";
+    }
+  });
+}
+
+/* ============================================================================
+ * 8. FELSŐ ESZKÖZTÁR ÉS INDÍTÁS
+ * ========================================================================== */
+ui.states[1] = createMode1State("standard");
+ui.states[2] = createMode2State("2set");
+ui.states[3] = createMode3State("default0");
+ui.states[4] = createMode4State(1, 7);
+
+document.querySelectorAll(".mode-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    ui.activeMode = Number(btn.dataset.mode);
+    ui.selectedUnit = null;
+    ui.hoveredMove = null;
+    renderAll();
+  });
+});
+
+document.getElementById("btnCoords").addEventListener("click", () => {
+  ui.showCoords = !ui.showCoords;
+  renderAll();
+});
+
+document.getElementById("btnDigits").addEventListener("click", () => {
+  ui.showDigits = !ui.showDigits;
+  renderAll();
+});
+
+document.getElementById("btnSandbox").addEventListener("click", () => {
+  const wasSandbox = ui.sandbox;
+  ui.sandbox = !ui.sandbox;
+  if (wasSandbox && !ui.sandbox && ui.activeMode === 3) {
+    ui.states[3].draftBaseBoards = deepClone(ui.states[3].boards);
+    ui.states[3].commands = {
+      0: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false },
+      1: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false }
+    };
+  }
+  ui.selectedUnit = null;
+  ui.hoveredMove = null;
+  renderAll();
+});
+
+document.getElementById("btnUndo").addEventListener("click", () => {
+  const m = ui.activeMode;
+  if (ui.histories[m].length > 0) {
+    ui.states[m] = ui.histories[m].pop();
+    ui.selectedUnit = null;
+    ui.hoveredMove = null;
+    renderAll();
+  }
+});
+
+document.getElementById("btnReset").addEventListener("click", () => {
+  const m = ui.activeMode;
+  ui.histories[m] = [];
+  if (m === 1) ui.states[1] = createMode1State(ui.states[1].preset);
+  if (m === 2) ui.states[2] = createMode2State(ui.states[2].preset);
+  if (m === 3) ui.states[3] = createMode3State(ui.states[3].preset);
+  if (m === 4) ui.states[4] = createMode4State(ui.states[4].cBronzeCol, ui.states[4].sBronzeCol);
+  ui.selectedUnit = null;
+  ui.hoveredMove = null;
+  renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>

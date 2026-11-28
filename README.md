@@ -11,7 +11,7 @@ A bilingual, standalone invitation to a physical board game, shared Word-Creatio
 - [Home](./index.html)
 - [My Circles](./circles/index.html): seven distinct paintings from IDs 1–49; the origin card and shared back are not drawn.
 - [Hungarian rules v1.8.1](./rules/index.html)
-- [Interactive Test Edition](./play/index.html): **v1.8.1 (HU) · Desktop & Landscape Tablet Reference**
+- [Interactive Test Edition](./play/index.html): **v1.8.1 (HU) · Experimental Reference — Desktop & Landscape Tablet**, in an opaque-origin sandbox.
 - [Legal and privacy draft](./legal/index.html)
 - [Copyright and permissions](./LICENSE.md)
 - [Native file checksums](./SHA256SUMS.txt)
@@ -22,6 +22,8 @@ The test table and six Hungarian PDFs retain their original file bytes. The chec
 
 The reader and media loading use local assets without external fonts, scripts or analytics. Static HTTP serving is needed for the JSON-based reader; a browser's incidental cache is not a promised offline installation.
 
+The reading uses full 1400px card derivatives with click-to-enlarge viewing. An optional plain-text poem/story (up to 1200 characters and 24 lines) is included in the Memorial PNG without uploading it; an empty field remains valid. With text, the canvas height grows to keep all artwork, captions and source credit separate.
+
 ## Magyar
 
 Kétnyelvű, önálló meghívás egy fizikai táblajátékhoz, közös **Szó-Teremtéshez** és a **Köreim** festmény-univerzumhoz.
@@ -31,7 +33,7 @@ Kétnyelvű, önálló meghívás egy fizikai táblajátékhoz, közös **Szó-T
 - [Főkapu](./index.html?lang=hu)
 - [Köreim](./circles/index.html?lang=hu): hét különböző kép az 1–49 húzópakliból; az eredetkártya és a közös hátlap nem húzható.
 - [Magyar szabályfüzetek v1.8.1](./rules/index.html?lang=hu)
-- [Interaktív Tesztkiadás](./play/index.html): **v1.8.1 (HU) · Asztali és fekvő tabletes referencia**
+- [Interaktív Tesztkiadás](./play/index.html): **v1.8.1 (HU) · Kísérleti asztali és fekvő tabletes referencia**, opaque-origin sandboxban.
 - [Jogi és adatkezelési vázlat](./legal/index.html?lang=hu)
 - [Szerzői jog és engedélyek](./LICENSE.md)
 - [Natív fájlellenőrző összegek](./SHA256SUMS.txt)
@@ -41,3 +43,5 @@ A release-mirror kizárólag végtermékeket tartalmaz. A privát építőszkrip
 A tesztasztal és a hat magyar PDF eredeti bájtjai változatlanok. Az ellenőrzőösszeg-lista saját magán kívül minden kijelölt publikus munkafafájlt tartalmaz; saját hashét a privát Publication Manifest rögzíti.
 
 Az olvasó és a média helyi állományokat használ külső font, script és analitika nélkül. A JSON-alapú olvasó statikus HTTP-kiszolgálást igényel; a böngésző esetleges cache-e nem ígért offline telepítés.
+
+Az olvasás a teljes, 1400 px-es képmásolatokat használja, kattintásra nagyítással. Az opcionális, tiszta szövegű vers/történet (legfeljebb 1200 karakter és 24 sor) feltöltés nélkül kerül az Emléktablóra; üresen is hagyható. Szöveg esetén a vászon magassága a képek, címek és forrásjelölés átfedésmentességéhez igazodik.
