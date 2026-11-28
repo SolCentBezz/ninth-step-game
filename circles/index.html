@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="tdm-reservation" content="1">
+  <meta name="robots" content="noai, noimageai">
+  <title>My Circles · Köreim · The Ninth Step</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+  <script src="/assets/circles-core.js" defer></script>
+  <script src="/assets/circles.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-en="Skip to content" data-hu="Ugrás a tartalomra">Skip to content</a>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="/" data-local-link>THE NINTH STEP</a>
+    <nav aria-label="Main navigation"><a href="/" data-local-link data-en="Home" data-hu="Főkapu">Home</a><a href="/rules/" data-local-link data-en="Rules" data-hu="Szabályfüzetek">Rules</a></nav>
+    <div class="language-switch" aria-label="Language"><button type="button" data-language="en" aria-pressed="true">EN</button><button type="button" data-language="hu" aria-pressed="false">HU</button></div>
+  </div></header>
+  <div id="global-error" class="global-error" role="alert" hidden></div>
+  <main id="main">
+    <section id="reading-start" class="reading-start">
+      <p class="eyebrow">49 + 1</p>
+      <h1 data-en="My Circles" data-hu="Köreim">My Circles</h1>
+      <p class="lead" data-en="Seven paintings. First the image, then the name. An invitation to a shared reading." data-hu="Hét festmény. Előbb a kép, majd a név. Meghívás egy közös olvasásra.">Seven paintings. First the image, then the name. An invitation to a shared reading.</p>
+      <button id="draw-seven" class="primary" type="button" disabled data-en="Reveal Seven Circles — Begin Shared Reading" data-hu="Hét kép felfedése — Kezdjük a közös olvasást">Reveal Seven Circles — Begin Shared Reading</button>
+      <div class="secondary-paths"><button id="show-physical" type="button" class="quiet" data-en="I have my physical deck" data-hu="Saját fizikai paklim van">I have my physical deck</button><button id="show-archive" type="button" class="quiet" data-en="Full 49+1 Art Archive" data-hu="A teljes 49+1 festmény-archívum">Full 49+1 Art Archive</button></div>
+      <p class="small" data-en="The live draw uses IDs 1–49 only. Circle Zero is the origin card; the common back is not drawn." data-hu="Az élő húzópakli kizárólag az 1–49 halmaz. A Nulladik kör eredetkártya; a közös hátlap nem húzható.">The live draw uses IDs 1–49 only. Circle Zero is the origin card; the common back is not drawn.</p>
+    </section>
+    <section id="physical-entry" class="card" hidden>
+      <h2 data-en="Enter your physical draw" data-hu="Add meg a fizikai húzásodat">Enter your physical draw</h2>
+      <form id="physical-form">
+        <label for="physical-ids" data-en="Seven distinct whole numbers from 1 to 49, separated by commas or spaces" data-hu="Hét különböző egész szám 1 és 49 között, vesszővel vagy szóközzel elválasztva">Seven distinct whole numbers from 1 to 49, separated by commas or spaces</label>
+        <input id="physical-ids" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="1, 7, 13, 24, 28, 39, 48" aria-describedby="physical-note">
+        <p id="physical-note" class="small" data-en="No zero, back card, duplicate or partial input is accepted." data-hu="Nulla, hátlap, duplum és részleges bemenet nem fogadható el.">No zero, back card, duplicate or partial input is accepted.</p>
+        <button type="submit" data-en="Begin with my seven cards" data-hu="Kezdjük a hét saját kártyámmal">Begin with my seven cards</button>
+      </form>
+    </section>
+    <p id="reading-error" class="status" role="alert" hidden></p>
+    <section id="reader" hidden>
+      <p id="reading-phase" class="eyebrow"></p>
+      <h2 data-en="Give the images a moment" data-hu="Adj egy pillanatot a képeknek">Give the images a moment</h2>
+      <div id="reading-grid" class="reading-grid"></div>
+      <div class="reading-actions">
+        <button id="reveal-titles" type="button" data-en="Reveal the titles" data-hu="A címek felfedése">Reveal the titles</button>
+        <button id="export-memorial" type="button" hidden data-en="Save the Memorial PNG" data-hu="Emléktabló PNG mentése">Save the Memorial PNG</button>
+        <button type="button" class="quiet" data-new-reading data-en="Start a new reading" data-hu="Új olvasás kezdése">Start a new reading</button>
+      </div>
+      <p class="small" data-en="Titles remain revealed within this reading. The concealment is dramaturgical, not encrypted secrecy." data-hu="A címek ebben az olvasásban felfedve maradnak. A rejtés dramaturgiai, nem titkosítás.">Titles remain revealed within this reading. The concealment is dramaturgical, not encrypted secrecy.</p>
+      <p class="small" data-en="Share the complete Memorial only with its source credit intact; do not crop out and republish individual paintings." data-hu="Csak a teljes Emléktablót oszd meg, csorbítatlan forrásjelöléssel; az egyes festményeket ne vágd ki és ne közöld újra önállóan.">Share the complete Memorial only with its source credit intact; do not crop out and republish individual paintings.</p>
+    </section>
+    <section id="archive" hidden>
+      <h2 data-en="Full 49+1 Art Archive" data-hu="A teljes 49+1 festmény-archívum">Full 49+1 Art Archive</h2>
+      <p data-en="Circle Zero, the forty-nine numbered paintings and the separate common back." data-hu="A Nulladik kör, a negyvenkilenc számozott festmény és a külön közös hátlap.">Circle Zero, the forty-nine numbered paintings and the separate common back.</p>
+      <div id="archive-grid" class="grid archive-grid"></div>
+      <p><button type="button" class="quiet" data-new-reading data-en="Return to the shared reading" data-hu="Vissza a közös olvasáshoz">Return to the shared reading</button></p>
+    </section>
+  </main>
+  <dialog id="art-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><h2 id="dialog-title"></h2><button id="close-dialog" type="button" data-en="Close" data-hu="Bezárás">Close</button></div><img id="dialog-image" alt=""></dialog>
+  <footer class="site-footer"><span>© Q9 Project (SolCentBezz)</span><a href="/legal/" data-local-link data-en="Legal & privacy" data-hu="Jogi és adatkezelési tájékoztató">Legal & privacy</a><span data-en="P0 local preparation · Not published" data-hu="P0 helyi előkészítés · Nem publikált">P0 local preparation · Not published</span></footer>
+</body>
+</html>
