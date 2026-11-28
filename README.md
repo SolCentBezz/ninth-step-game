@@ -24,6 +24,8 @@ The reader and media loading use local assets without external fonts, scripts or
 
 The reading uses full 1400px card derivatives with click-to-enlarge viewing. An optional plain-text poem/story (up to 1200 characters and 24 lines) is included in the Memorial PNG without uploading it; an empty field remains valid. With text, the canvas height grows to keep all artwork, captions and source credit separate.
 
+The homepage includes local P1-A didactic and bilingual refinements: a quick overview, expandable official path examples and mode clarifications, then the painting/story and workshop sections. The P0 draft/not-published notices and contact HOLD remain intentionally in place; no hosting or later publication phase is enabled.
+
 ## Magyar
 
 Kétnyelvű, önálló meghívás egy fizikai táblajátékhoz, közös **Szó-Teremtéshez** és a **Köreim** festmény-univerzumhoz.
@@ -45,3 +47,5 @@ A tesztasztal és a hat magyar PDF eredeti bájtjai változatlanok. Az ellenőrz
 Az olvasó és a média helyi állományokat használ külső font, script és analitika nélkül. A JSON-alapú olvasó statikus HTTP-kiszolgálást igényel; a böngésző esetleges cache-e nem ígért offline telepítés.
 
 Az olvasás a teljes, 1400 px-es képmásolatokat használja, kattintásra nagyítással. Az opcionális, tiszta szövegű vers/történet (legfeljebb 1200 karakter és 24 sor) feltöltés nélkül kerül az Emléktablóra; üresen is hagyható. Szöveg esetén a vászon magassága a képek, címek és forrásjelölés átfedésmentességéhez igazodik.
+
+A főoldal lokális P1-A didaktikai és kétnyelvű finomításokat tartalmaz: gyors áttekintést, lenyitható hivatalos útvonalpéldákat és módpontosításokat, majd festmény-/történet- és műhelyrészt. A P0-vázlat/nem publikált jelzések és a kapcsolati HOLD szándékosan megmaradnak; hostingot vagy későbbi publikációs szakaszt nem élesítünk.

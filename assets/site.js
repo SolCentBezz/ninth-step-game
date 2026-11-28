@@ -22,9 +22,11 @@
     document.querySelectorAll("[data-en][data-hu]").forEach(element => {
       element.textContent = element.getAttribute(`data-${language}`);
     });
-    document.querySelectorAll("[data-alt-en][data-alt-hu]").forEach(element => {
-      element.alt = element.getAttribute(`data-alt-${language}`);
-    });
+    for (const attribute of ["alt", "title", "aria-label", "content"]) {
+      document.querySelectorAll(`[data-${attribute}-en][data-${attribute}-hu]`).forEach(element => {
+        element.setAttribute(attribute, element.getAttribute(`data-${attribute}-${language}`));
+      });
+    }
     document.querySelectorAll("[data-local-link]").forEach(element => {
       const url = new URL(element.getAttribute("href"), location.href);
       if (url.origin === location.origin) {
