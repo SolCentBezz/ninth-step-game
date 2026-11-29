@@ -69,7 +69,10 @@ p { max-width: 72ch; }
 .path-caption { font-size: .88rem; }
 .path-caption p { margin-block: .5rem; }
 .hero-art { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; align-items: center; }
-.hero-art img { width: 100%; border-radius: .7rem; max-height: 440px; object-fit: cover; }
+.hero-art img { width: 100%; height: auto; border-radius: .7rem; display: block; }
+.rule-downloads { display: flex; flex-wrap: wrap; gap: 1rem; }
+html[lang="hu"] .rule-downloads [data-pdf-language="hu"],
+html[lang="en"] .rule-downloads [data-pdf-language="en"] { order: -1; }
 .grid { display: grid; gap: 1rem; }
 .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
