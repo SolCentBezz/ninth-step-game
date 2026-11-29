@@ -1,0 +1,2596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="tdm-reservation" content="1"/>
+<meta name="robots" content="noai, noimageai"/>
+<title>The Ninth Step (v1.8.2) — Interactive Demo & Playtest Table</title>
+<style>
+  :root {
+    --bg-dark: #0d131d;
+    --bg-panel: #151e2e;
+    --bg-card: #1c283d;
+    --bg-card-alt: #22314a;
+    --border-col: #314566;
+    --gold: #f6c844;
+    --gold-dim: #b58918;
+    --teal: #2dd4bf;
+    --teal-dark: #0f766e;
+    --sky: #38bdf8;
+    --mint: #34d399;
+    --lavender: #c084fc;
+    --rose: #fb7185;
+    --red: #ef4444;
+    --green: #22c55e;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+  .topbar {
+    background: linear-gradient(90deg, #111927, #19253a);
+    border-bottom: 2px solid var(--gold-dim);
+    padding: 7px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-title { font-weight: 800; font-size: 16px; color: var(--gold); letter-spacing: 0.4px; }
+  .brand-sub { font-size: 12px; color: var(--text-muted); }
+  .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mode-tab {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-col);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mode-tab:hover { border-color: var(--gold); background: var(--bg-card-alt); }
+  .mode-tab.active {
+    background: linear-gradient(135deg, #0f766e, #115e59);
+    border-color: var(--gold);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(246, 200, 68, 0.28);
+  }
+  .toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-col);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .btn:hover:not(:disabled) { background: var(--bg-card-alt); border-color: var(--sky); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn.toggle-on { background: #1e3a5f; border-color: var(--sky); color: #e0f2fe; }
+  .btn.sandbox-on { background: #7c2d12; border-color: #fb923c; color: #ffedd5; }
+  .btn.gold { background: linear-gradient(135deg, #92400e, #b45309); border-color: var(--gold); color: #fffbeb; }
+  .btn.green { background: linear-gradient(135deg, #166534, #15803d); border-color: #4ade80; color: #f0fdf4; }
+  .workspace { flex: 1 1 auto; display: flex; overflow: hidden; min-height: 0; }
+  .boards-area {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 10px;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .board-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    max-height: 100%;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+  .board-caption {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 5px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-col);
+    color: var(--gold);
+  }
+  .board-svg {
+    height: calc(100vh - 102px);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.65);
+    background: #1c1610;
+    touch-action: manipulation;
+  }
+  .dual-mode .board-svg {
+    height: auto;
+    max-height: calc(100vh - 135px);
+    width: 100%;
+  }
+  .sidebar {
+    width: 410px;
+    flex-shrink: 0;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border-col);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 10px 12px;
+    gap: 9px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-col);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+  .card-hdr {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gold);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .status-banner {
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+    line-height: 1.38;
+    border: 2px solid var(--sky);
+    background: linear-gradient(135deg, #172554, #1e3a8a);
+    color: #eff6ff;
+  }
+  .status-banner.win {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, #14532d, #854d0e);
+    color: #fefce8;
+  }
+  .status-banner.warn {
+    border-color: #fb923c;
+    background: linear-gradient(135deg, #7c2d12, #9a3412);
+    color: #ffedd5;
+  }
+  .presets-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .world-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .world-box {
+    background: #121a28;
+    border: 1px solid var(--border-col);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .world-box.ready { border-color: var(--green); background: rgba(20, 83, 45, 0.32); }
+  .world-box.active-turn { box-shadow: inset 0 0 0 1.5px var(--gold); }
+  .moves-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 175px;
+    overflow-y: auto;
+  }
+  .move-pill {
+    background: #121a28;
+    border: 1px solid #3b5278;
+    color: var(--text-main);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .move-pill:hover { background: #1e3a5f; border-color: var(--gold); }
+  .move-pill.yellow-rail { border-left: 4px solid #facc15; }
+  .move-pill.purple-rail { border-left: 4px solid #d946ef; }
+  .move-pill.capture { border-color: var(--red); background: #3b1219; }
+  .log-box {
+    max-height: 170px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .log-entry {
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: #111826;
+    border-left: 3px solid var(--teal);
+  }
+  .badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .badge-ok { background: #166534; color: #dcfce7; }
+  .badge-wait { background: #334155; color: #cbd5e1; }
+  .badge-err { background: #991b1b; color: #fee2e2; }
+  .clickable-cell { cursor: pointer; }
+  .clickable-cell:hover { fill: rgba(255, 255, 255, 0.09); }
+  .target-cell { cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div>
+      <div class="brand-title">THE NINTH STEP (v1.8.2)</div>
+      <div class="brand-sub">Interactive Demo & Playtest Table · v1.8.2 (EN)</div>
+    </div>
+  </div>
+
+  <div class="mode-tabs" id="modeTabs">
+    <button class="mode-tab active" data-mode="1">1. Gate: Star Race</button>
+    <button class="mode-tab" data-mode="2">2. Creation</button>
+    <button class="mode-tab" data-mode="3">3. Wanderer & Hunter (2 boards)</button>
+    <button class="mode-tab" data-mode="4">4. Interstellar Hide & Seek</button>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn toggle-on" id="btnCoords" title="Row (R1–R7) and column (C1–C7) labels on the board">Coordinates: ON</button>
+    <button class="btn" id="btnDigits" title="Arabic numeral helper (0–6) in cell corners">Arabic Digits: OFF</button>
+    <button class="btn" id="btnSandbox" title="Free Demo mode: move any piece or Bronze Frame freely without rule restrictions">✋ Free Demo: OFF</button>
+    <button class="btn" id="btnUndo" disabled>↩ Undo</button>
+    <button class="btn gold" id="btnReset">↻ Reset</button>
+  </div>
+</div>
+
+<div class="workspace" id="workspace">
+  <div class="boards-area" id="boardsArea"></div>
+  <div class="sidebar" id="sidebar"></div>
+</div>
+
+<script>
+"use strict";
+const I18N = {"banner_or_frame": " or your Bronze Frame", "banner_sandbox": "✋ <b>FREE DEMO (SANDBOX) ACTIVE:</b> Click any piece or Bronze Frame, then click any cell to move it immediately!", "banner_turn": "<b>Round {round} • Active player: {name}</b><br/><span style=\"font-size:12px;font-weight:500;color:#dbeafe;\">Click one of your pieces{orFrame}, then choose a green destination cell!</span>", "brand_sub": "Interactive Demo & Playtest Table · v1.8.2 (EN)", "brand_title": "THE NINTH STEP (v1.8.2)", "bronze_letter": "B", "btn_coords_off": "Coordinates: OFF", "btn_coords_on": "Coordinates: ON", "btn_digits_off": "Arabic Digits: OFF", "btn_digits_on": "Arabic Digits: ON", "btn_forced_skip": "⚠️ No legal moves — Record forced skip", "btn_quick_frame": "Select Bronze Frame (R{r}:C{c})", "btn_reset": "↻ Reset", "btn_sandbox_off": "✋ Free Demo: OFF", "btn_sandbox_on": "✋ Free Demo: ON", "btn_undo": "↩ Undo", "card_frame_title": "{name} (Frame: R{r}:C{c})", "circle_south": "Circle (South)", "circle_south_upper": "CIRCLE (South)", "cycle_svg_label": "CYCLE", "dir_stay": "0 (stay)", "dirs": {"NE": "NE", "NW": "NW", "SE": "SE", "SW": "SW"}, "doc_title": "The Ninth Step (v1.8.2) — Interactive Demo & Playtest Table", "frame_building": "Building...", "frame_line": "Gold–Bronze row distance: <b>{rd}</b> • Frame cell: <b>{fv}</b> {status}", "frame_match": "✓ Matches", "frame_mismatch": "✗ Mismatch", "frame_r4c4_err": "R4:C4 FORBIDDEN!", "frame_zero_wait": "Start 0 (needs 1–6)", "gold_letter": "G", "hdr_legal_moves": "Legal Moves {cnt}", "hdr_log": "Move Log", "html_lang": "en", "log_forced_skip": "Round {round} • ⚠️ {name}: forced skip (0 legal moves).", "log_frame_move": "Round {round} • {name} Bronze Frame: R{r0}:C{c0} —[{steps} {dirLabel}]→ R{tr}:C{tc}", "log_m1_move": "Round {round} • {name}: R{r0}:C{c0} —[{steps} {dir}, {rail}]→ R{tr}:C{tc}", "log_piece_move": "Round {round} • {name} ({metal}): R{r0}:C{c0} —[{steps} {dirLabel}]→ R{tr}:C{tc}", "m1_btn_std": "2-Player Star Race", "m1_btn_warm": "0. Shared Warm-Up (7 pieces)", "m1_circle_first": "✨ Circle reached 7 rows + 7 columns! Square still gets the equalizing reply in Round {round}!", "m1_circle_win": "🏆 CIRCLE (South) WON in Round {round} (7 rows + 7 columns)!", "m1_double_c_or_shared": "Circle / Shared", "m1_double_s": "Square", "m1_double_stuck": "Mutual deadlock: {winner} victory!", "m1_hdr_presets": "Quick Presets (Booklet 1)", "m1_hdr_status": "7 Rows + 7 Columns Status", "m1_log_start": "Booklet 1 — Star Race started! Circle (South, R7) moves first. Goal: 7 rows + 7 columns (0-move unused; land only on a new empty cell).", "m1_log_warmup": "Step 0 — Shared Warm-Up: freely practice 1–6 diagonal jumps and wall rebounds!", "m1_r20_c": "End of Round 20: CIRCLE WINS ({scC} vs. {scS} covered rows+columns)!", "m1_r20_draw": "End of Round 20: SHARED VICTORY ({scC}–{scS} covered rows+columns)!", "m1_r20_s": "End of Round 20: SQUARE WINS ({scS} vs. {scC} covered rows+columns)!", "m1_shared_win": "🏆 SHARED VICTORY in Round {round}! Both players completed the 7-row + 7-column constellation!", "m1_square_win": "🏆 SQUARE (North) WON in Round {round} (7 rows + 7 columns)!", "m1_warmup_done": "Warm-up complete: all 7 rows and 7 columns covered with 1 piece each!", "m2_btn_2set": "Standard 2 Sets", "m2_btn_3set": "Advanced 3 Players (Rim)", "m2_btn_4set": "Advanced 4 Players (Rim)", "m2_btn_7261": "★ First Endgame (IMG_7261)", "m2_btn_7264": "★ First 2/2 Peak (IMG_7264)", "m2_hdr_peaks": "Cooperative Peaks", "m2_hdr_presets": "Setups & First Playtest (Booklet 2)", "m2_log_7261": "Loaded first physical playtest endgame (IMG_7261): Circle's world is complete (Active Teammate), Square is 3 moves from Full Creation!", "m2_log_7264": "Loaded first physical playtest 2/2 Full Creation victory (IMG_7264)!", "m2_log_start": "Booklet 2 — Creation started! Build valid 7-star worlds (7 rows + 7 columns + matching Gold–Bronze row distance on your Bronze Frame)!", "m2_peak_0_2": "0/2 worlds complete", "m2_peak_1_2": "✨ 1/2 = Dawn Success (Bronze Peak)!", "m2_peak_2_2": "🏆 2/2 = FULL CREATION (Silver Peak)!", "m2_peak_n": "{ready}/{total} complete worlds on board", "m2_rest_btn": "✓ Active Teammate: {name} rests this round", "m2_rest_log": "Round {round} • ✓ {name} (Active Teammate) rests; completed world remains intact.", "m3_active_tag": " • [Active]", "m3_b0_title": "WANDERER'S BOARD (Circle)", "m3_b1_title": "HUNTER'S BOARD (Square)", "m3_banner_plan_h": "<b>Round {round}/9 — 2. HUNTER (Square)</b> is planning commands on the right board.", "m3_banner_plan_w": "<b>Round {round}/9 — 1. WANDERER (Circle)</b> is planning commands on the left board.", "m3_banner_ready0": "<b>Round 0 Blind Opening — Both starting worlds ready!</b> Click the opening reveal button!", "m3_banner_ready_rev": "<b>Round {round}/9 — Both Command Packs locked!</b> Click to reveal and evaluate!", "m3_banner_setup": "<b>Round 0 Blind Opening — {who}:</b> place your <b>{nextItem}</b>!", "m3_btn_clear0": "Clear Board", "m3_btn_default0": "Default Round 0 Worlds", "m3_btn_empty0": "Empty Boards (Blind Opening)", "m3_btn_hide_off": "Hide Commands: OFF", "m3_btn_hide_on": "Hide Commands: ON", "m3_btn_lock0": "✓ Lock Round 0 World", "m3_btn_lock_cmd": "✓ Lock Command Pack", "m3_btn_random0": "🎲 Random Round 0 Worlds", "m3_btn_reset_draft": "Clear Draft", "m3_btn_rev0": "⚡ REVEAL ROUND 0 BLIND OPENING (SEALS + UNSEALING → ROUND 1)!", "m3_btn_reveal": "⚡ STEPS 4–5–6: REVEAL, SEAL & UNSEAL!", "m3_btn_sample7": "★ Booklet Sample Round", "m3_btn_sel_frame": "Select Frame", "m3_btn_stuck": "⚠️ Declare No Legal Command Pack", "m3_card_h": "Hunter (Frame: {f})", "m3_card_w": "Wanderer (Frame: {f})", "m3_cmd_frame": "Frame R{r0}:C{c0} → {steps} {dirLabel} → R{tr}:C{tc}", "m3_cmd_slide": "{metal} R{r0}:C{c0} → {steps} {dir} → R{tr}:C{tc} (slide)", "m3_cmd_stay": "{metal} R{r0}:C{c0} → {steps} → R{tr}:C{tc} (stay)", "m3_cmd_swap": "{metal} R{r0}:C{c0} → {steps} {dir} → R{tr}:C{tc} (swap)", "m3_frame_none": "not placed", "m3_frame_stayed_short": "frame stayed", "m3_frame_stays": "— (stays at R{r}:C{c})", "m3_gold_free": "Wanderer Gold: 🟢 UNSEALED", "m3_gold_sealed": "Wanderer Gold: 🔴 SEALED", "m3_hdr_presets": "Setup & Round 0 Blind Opening (Booklet 3)", "m3_hdr_seals": "Command Sheet & Seals ({cnt}/7)", "m3_lbl_frame": "Bronze Frame:", "m3_lbl_leader": "Lead Piece:", "m3_leader_none": "— (not selected)", "m3_log_default": "Booklet 3 — Wanderer & Hunter (Round 1): First assemble Wanderer's Command Pack (Lead Piece and/or Bronze Frame), then Hunter's, then reveal simultaneously!", "m3_log_empty0": "Round 0: Blind Opening (from empty boards): First, Wanderer (left board) places 1 Gold, 1 Bronze, 5 Silver pieces and the Bronze Frame onto highlighted legal cells!", "m3_log_rand_none": " No matching cell+metal on opening.", "m3_log_rand_prefix": "🎲 Random Round 0 Blind Opening generated and revealed!", "m3_log_rand_seals": " Opening match (red seal): {cells}", "m3_log_rev0": "Round 0 Blind Opening revealed! {seals}{unsealed} → Round 1 begins!", "m3_log_reveal": "Round {round} reveal • Wanderer: [{wL} | {wF}] • Hunter: [{hL} | {hF}]{seals}{unsealed}", "m3_log_sample7": "Booklet 3 Sample Round loaded (R4:C6 already sealed in red): try Wanderer R3:C2 → 2 SE → R5:C4 + Frame R6:C4 → 2 NE → R4:C6, and Hunter R6:C3 → 1 NE → R5:C4!", "m3_new_seals": " • 🔴 New seal: {list}", "m3_next_bronze": "BRONZE (B) piece", "m3_next_done": "Ready! Click Lock World!", "m3_next_frame": "BRONZE FRAME (onto an amber cell!)", "m3_next_gold": "GOLD (G) piece", "m3_next_silver": "SILVER piece {idx}/5", "m3_no_new_seals": " • No new seals", "m3_placed_info": "Placed pieces: <b>{cnt}/7</b> • Bronze Frame: <b>{frame}</b>", "m3_rev0_none": "No opening match.", "m3_rev0_seals": "🔴 Opening seals: {cells}", "m3_setup_who_h": "2. HUNTER (right board)", "m3_setup_who_w": "1. WANDERER (left board)", "m3_stuck_both": "🤝 DRAW — Both players simultaneously have no legal Command Pack!", "m3_stuck_h": "🏆 WANDERER (Circle) WON — Hunter has no legal Command Pack!", "m3_stuck_w": "🏆 HUNTER (Square) WON — Wanderer has no legal Command Pack!", "m3_unsealed_0": " • 🟢 Wanderer's Bronze Frame immediately unsealed R{r}:C{c}!", "m3_unsealed_turn": " • 🟢 Wanderer's Frame unsealed R{r}:C{c}!", "m3_warn_invalid": "⚠️ Your turn must end as a valid 7-star world (row distance = {dist} must appear on your Frame's cell)!", "m3_win_0_all7": "🏆 HUNTER WON immediately on Round 0 Blind Opening (7/7 Full Seal Lock)!", "m3_win_all7": "🏆 HUNTER (Square) WON in Round {round} — 7/7 Full Seal Lock even after unsealing!", "m3_win_r9_h": "🏆 End of Round 9: Wanderer's Gold piece remained SEALED IN RED → HUNTER WON!", "m3_win_r9_w": "🏆 End of Round 9: Wanderer's Gold piece remained UNSEALED → WANDERER WON!", "m4_banner_reloc": "🌅 <b>DAWN SWAP (v1.8.2 — INITIATOR-DIRECTED RELOCATION):</b> <b>{mover}</b>, click a blue-highlighted piece-free cell in <b>{opp}</b>'s starting/reserve row to place the displaced Silver!", "m4_card_c": "Circle • South (Frame: R{r}:C{c})", "m4_card_s": "Square • North (Frame: R{r}:C{c})", "m4_double_stuck_reason": "Consecutive mutual forced skips!", "m4_draw_rep": "🤝 DRAW — Threefold internal state repetition (3×)!", "m4_end32_draw": "🤝 {prefix} Exact tie ({c1}–{c2} stars, {s1}–{s2} rows+columns) → DRAW!", "m4_end32_lines": "🏆 {prefix} {win} WINS with more covered rows+columns ({s1} vs. {s2})!", "m4_end32_reason": "The Cycle Stone completed Round 32!", "m4_end32_stars": "🏆 {prefix} {win} WINS with more shining stars on the board ({c1} vs. {c2})!", "m4_hdr_bronze_setup": "Bronze (B) starting cell before Move 1", "m4_hdr_cycle": "Cycle Track: {step}/32", "m4_hdr_rep": "Repetition: {rep}/3×", "m4_log_dawn": "Round {round} • 🌅 DAWN SWAP at R{r}:C{c}! {mover}'s Silver returned beneath Shield — {mover} (the initiator!) immediately places {opp}'s displaced Silver onto an empty cell of {opp}'s starting/reserve row!", "m4_log_eclipse": "Round {round} • 🔴 LIGHT-COVER! {mover} Silver (R{r0}:C{c0} → R{r}:C{c}) became a Live Carrier; 1 {opp} Silver moved off-board!", "m4_log_heart": "Round {round} • ⚡ HEART-TOUCH! {mover} Gold R{r0}:C{c0} → R{r}:C{c}!", "m4_log_reloc": "   ↳ {mover} placed {opp}'s displaced Silver onto R{r}:C{c}.", "m4_log_rep": "⚖️ Threefold internal state repetition (3×) reached → DRAW!", "m4_log_start": "Booklet 4 — Interstellar Hide & Seek (v1.8.2) started! Circle (South) moves first; the Cycle Stone stands on the bottom-right corner (0/32).", "m4_sidelined": "Off-board Silver: {n}", "m4_win_heart": "🏆 HEART-TOUCH! {mover}'s Gold landed on the opponent's unshielded Gold (R{r}:C{c}) — IMMEDIATE VICTORY!", "m4_win_reloc_world": "🏆 {winner} WON after Dawn Swap relocation (completed 7-star world)!", "m4_win_world": "🏆 {winner} WON! Completed a valid 7-star world (row distance = {dist})!", "metals": {"BRONZE": "Bronze", "CARRIER": "Live Carrier", "GOLD": "Gold", "SILVER": "Silver"}, "no_moves_from_cell": "This unit has no legal moves from its current cell.", "rails": {"NONE": "in place", "PURPLE": "Purple", "YELLOW": "Yellow"}, "sb_btn_red": "🔴 Toggle red ring on selected piece", "sb_hdr": "Free Demo Tools", "sb_help": "Click a piece or frame on the board, then click any target cell!", "select_unit_hint": "Select one of your pieces (or your Bronze Frame) on the board!", "shapes": {"CIRCLE": {"name": "Circle", "short": "C"}, "HEXAGON": {"name": "Hexagon", "short": "H"}, "SQUARE": {"name": "Square", "short": "S"}, "TRIANGLE": {"name": "Triangle", "short": "T"}}, "square_north": "Square (North)", "square_north_upper": "SQUARE (North)", "tab_1": "1. Gate: Star Race", "tab_2": "2. Creation", "tab_3": "3. Wanderer & Hunter (2 boards)", "tab_4": "4. Interstellar Hide & Seek", "tag_dawn": " 🌅SWAP", "tag_eclipse": " 🔴COVER", "tag_heart": " ⚡HEART", "title_coords": "Row (R1–R7) and column (C1–C7) labels on the board", "title_digits": "Arabic numeral helper (0–6) in cell corners", "title_sandbox": "Free Demo mode: move any piece or Bronze Frame freely without rule restrictions", "world_rc": "Rows: {r}/7 • Cols: {c}/7", "world_ready": "✓ COMPLETE WORLD"};
+
+function fmt(template, vars = {}) {
+  return String(template).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ""));
+}
+
+/* ============================================================================
+ * 1. CANONICAL NAV_BOARD_V2.2 GEOMETRY & CELL TABLE (v1.8.2)
+ * ========================================================================== */
+const ENGINE_VERSION = "1.8.2";
+const BOARD_IMAGE_HREF = "Q9_NAV_BOARD_V2_2_KIJELZO_MESTER.jpg";
+const M22_IX0 = 376;
+const M22_IY0 = 376;
+const M22_CELL = 340;
+
+const GRID = {
+  "1,1":{"family":"BROWN","vals":[2,5,6]}, "1,2":{"family":"TURQUOISE","vals":[0,2,5]}, "1,3":{"family":"TURQUOISE","vals":[1,2,5]},
+  "1,4":{"family":"BROWN","vals":[1,4]},   "1,5":{"family":"TURQUOISE","vals":[0,4,6]}, "1,6":{"family":"TURQUOISE","vals":[0,1,3]},
+  "1,7":{"family":"BROWN","vals":[3,6]},
+  "2,1":{"family":"TURQUOISE","vals":[1,3,6]}, "2,2":{"family":"BROWN","vals":[1,4,6]}, "2,3":{"family":"TURQUOISE","vals":[0,2,3]},
+  "2,4":{"family":"BROWN","vals":[3,5]},       "2,5":{"family":"TURQUOISE","vals":[0,1,6]}, "2,6":{"family":"BROWN","vals":[2,4]},
+  "2,7":{"family":"TURQUOISE","vals":[0,4,5]},
+  "3,1":{"family":"TURQUOISE","vals":[0,3,4]}, "3,2":{"family":"TURQUOISE","vals":[0,2,6]}, "3,3":{"family":"BROWN","vals":[2,3,4]},
+  "3,4":{"family":"BROWN","vals":[5,6]},       "3,5":{"family":"BROWN","vals":[1,2]},       "3,6":{"family":"TURQUOISE","vals":[3,4,5]},
+  "3,7":{"family":"TURQUOISE","vals":[0,1,5]},
+  "4,1":{"family":"BROWN","vals":[1,5]}, "4,2":{"family":"BROWN","vals":[1,3]}, "4,3":{"family":"BROWN","vals":[4,5]},
+  "4,4":{"family":"CENTER","vals":[0,1,2,3,4,5,6]},
+  "4,5":{"family":"BROWN","vals":[2,3]}, "4,6":{"family":"BROWN","vals":[4,6]}, "4,7":{"family":"BROWN","vals":[2,6]},
+  "5,1":{"family":"TURQUOISE","vals":[0,2,6]}, "5,2":{"family":"TURQUOISE","vals":[2,3,4]}, "5,3":{"family":"BROWN","vals":[5,6]},
+  "5,4":{"family":"BROWN","vals":[1,2]},       "5,5":{"family":"BROWN","vals":[3,4,5]},     "5,6":{"family":"TURQUOISE","vals":[0,1,5]},
+  "5,7":{"family":"TURQUOISE","vals":[0,3,4]},
+  "6,1":{"family":"TURQUOISE","vals":[0,2,3]}, "6,2":{"family":"BROWN","vals":[3,5]},       "6,3":{"family":"TURQUOISE","vals":[0,1,6]},
+  "6,4":{"family":"BROWN","vals":[2,4]},       "6,5":{"family":"TURQUOISE","vals":[0,4,5]}, "6,6":{"family":"BROWN","vals":[1,3,6]},
+  "6,7":{"family":"TURQUOISE","vals":[1,4,6]},
+  "7,1":{"family":"BROWN","vals":[1,4]},       "7,2":{"family":"TURQUOISE","vals":[0,4,6]}, "7,3":{"family":"TURQUOISE","vals":[0,1,3]},
+  "7,4":{"family":"BROWN","vals":[3,6]},       "7,5":{"family":"TURQUOISE","vals":[2,5,6]}, "7,6":{"family":"TURQUOISE","vals":[0,2,5]},
+  "7,7":{"family":"BROWN","vals":[1,2,5]}
+};
+
+const DIAG_DIRS = [
+  { key: "NW", code: I18N.dirs.NW, label: I18N.dirs.NW + " ↖", vr: -1, vc: -1 },
+  { key: "NE", code: I18N.dirs.NE, label: I18N.dirs.NE + " ↗", vr: -1, vc: +1 },
+  { key: "SW", code: I18N.dirs.SW, label: I18N.dirs.SW + " ↙", vr: +1, vc: -1 },
+  { key: "SE", code: I18N.dirs.SE, label: I18N.dirs.SE + " ↘", vr: +1, vc: +1 }
+];
+
+const SHAPE_META = {
+  CIRCLE:   { name: I18N.shapes.CIRCLE.name,   short: I18N.shapes.CIRCLE.short,   stroke: "#38bdf8", frameCol: "#d9822b" },
+  SQUARE:   { name: I18N.shapes.SQUARE.name,   short: I18N.shapes.SQUARE.short,   stroke: "#facc15", frameCol: "#d9822b" },
+  TRIANGLE: { name: I18N.shapes.TRIANGLE.name, short: I18N.shapes.TRIANGLE.short, stroke: "#34d399", frameCol: "#d9822b" },
+  HEXAGON:  { name: I18N.shapes.HEXAGON.name,  short: I18N.shapes.HEXAGON.short,  stroke: "#c084fc", frameCol: "#d9822b" }
+};
+
+function cellCenter(r, c) {
+  return {
+    x: M22_IX0 + (c - 0.5) * M22_CELL,
+    y: M22_IY0 + (r - 0.5) * M22_CELL
+  };
+}
+
+function getRailColor(r, c, vr, vc) {
+  if (vr === 0 && vc === 0) return "NONE";
+  if (vr * vc === 1) {
+    return (Math.abs(r - c) % 2 === 1) ? "YELLOW" : "PURPLE";
+  }
+  return ((r + c) % 2 === 0) ? "YELLOW" : "PURPLE";
+}
+
+function computeBilliardPolyline(r0, c0, vr, vc, steps) {
+  const pts = [[r0, c0]];
+  let cr = r0, cc = c0;
+  let dvr = vr, dvc = vc;
+  const hopCells = [];
+  for (let i = 0; i < steps; i++) {
+    const nr = cr + dvr;
+    const nc = cc + dvc;
+    const hitR = (nr < 1 || nr > 7);
+    const hitC = (nc < 1 || nc > 7);
+    if (!hitR && !hitC) {
+      cr = nr; cc = nc;
+      pts.push([cr, cc]);
+    } else if (hitR && !hitC) {
+      const wallR = (dvr < 0) ? 0.5 : 7.5;
+      const midC = cc + 0.5 * dvc;
+      pts.push([wallR, midC]);
+      dvr = -dvr;
+      cc = cc + dvc;
+      pts.push([cr, cc]);
+    } else if (hitC && !hitR) {
+      const wallC = (dvc < 0) ? 0.5 : 7.5;
+      const midR = cr + 0.5 * dvr;
+      pts.push([midR, wallC]);
+      dvc = -dvc;
+      cr = cr + dvr;
+      pts.push([cr, cc]);
+    } else {
+      const wallR = (dvr < 0) ? 0.5 : 7.5;
+      const wallC = (dvc < 0) ? 0.5 : 7.5;
+      pts.push([wallR, wallC]);
+      dvr = -dvr; dvc = -dvc;
+      pts.push([cr, cc]);
+    }
+    hopCells.push([cr, cc]);
+  }
+  return { pts, endR: cr, endC: cc, hopCells };
+}
+
+function getCycleTrackPos(stepIdx) {
+  const s = ((stepIdx % 32) + 32) % 32;
+  if (s === 0) return { x: 2926, y: 2926 };
+  if (s >= 1 && s <= 7)  return { x: 2926, y: M22_IY0 + ((8 - s) - 0.5) * M22_CELL };
+  if (s === 8) return { x: 2926, y: 206 };
+  if (s >= 9 && s <= 15) return { x: M22_IX0 + ((16 - s) - 0.5) * M22_CELL, y: 206 };
+  if (s === 16) return { x: 206, y: 206 };
+  if (s >= 17 && s <= 23) return { x: 206, y: M22_IY0 + ((s - 16) - 0.5) * M22_CELL };
+  if (s === 24) return { x: 206, y: 2926 };
+  return { x: M22_IX0 + ((s - 24) - 0.5) * M22_CELL, y: 2926 };
+}
+
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function rowDistNorthToSouth(rGold, rBronze) {
+  return ((rBronze - rGold) % 7 + 7) % 7;
+}
+
+/* ============================================================================
+ * 2. STATE SPACE & MODE INITIALIZERS (MODES 1–4)
+ * ========================================================================== */
+const ui = {
+  activeMode: 1,
+  showCoords: true,
+  showDigits: false,
+  sandbox: false,
+  selectedUnit: null,
+  hoveredMove: null,
+  histories: { 1: [], 2: [], 3: [], 4: [] },
+  states: {}
+};
+
+function createMode1State(preset = "standard") {
+  const pieces = [];
+  let pid = 1;
+  for (let c = 1; c <= 7; c++) {
+    pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: "EQUAL", r: 7, c });
+  }
+  if (preset !== "warmup") {
+    for (let c = 1; c <= 7; c++) {
+      pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: "EQUAL", r: 1, c });
+    }
+  }
+  return {
+    mode: 1,
+    preset,
+    round: 1,
+    turnOwner: "CIRCLE",
+    turnOrder: preset === "warmup" ? ["CIRCLE"] : ["CIRCLE", "SQUARE"],
+    pieces,
+    frames: {},
+    circleReachedFirst: false,
+    consecutiveSkips: 0,
+    gameOver: false,
+    winnerText: "",
+    lastArrow: null,
+    log: [preset === "warmup" ? I18N.m1_log_warmup : I18N.m1_log_start]
+  };
+}
+
+function createMode2State(preset = "2set") {
+  const pieces = [];
+  const frames = {};
+  let pid = 1;
+  let turnOrder = ["CIRCLE", "SQUARE"];
+
+  if (preset === "2set") {
+    const cMetals = ["BRONZE","SILVER","SILVER","GOLD","SILVER","SILVER","SILVER"];
+    for (let c = 1; c <= 7; c++) {
+      pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: cMetals[c-1], r: 7, c });
+    }
+    frames.CIRCLE = { r: 7, c: 3 };
+
+    const sMetals = ["SILVER","SILVER","GOLD","SILVER","SILVER","SILVER","BRONZE"];
+    for (let c = 1; c <= 7; c++) {
+      pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: sMetals[c-1], r: 1, c });
+    }
+    frames.SQUARE = { r: 1, c: 5 };
+  } else if (preset === "3set" || preset === "4set") {
+    turnOrder = preset === "3set" ? ["CIRCLE", "TRIANGLE", "SQUARE"] : ["CIRCLE", "TRIANGLE", "SQUARE", "HEXAGON"];
+    for (let c = 1; c <= 6; c++) {
+      const m = (c === 4) ? "GOLD" : (c === 1 ? "BRONZE" : "SILVER");
+      pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: m, r: 7, c });
+    }
+    pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: "SILVER", r: 5, c: 4 });
+    frames.CIRCLE = { r: 7, c: 3 };
+
+    for (let r = 1; r <= 6; r++) {
+      const m = (r === 2) ? "GOLD" : (r === 4 ? "BRONZE" : "SILVER");
+      pieces.push({ id: pid++, owner: "TRIANGLE", shape: "TRIANGLE", metal: m, r, c: 1 });
+    }
+    pieces.push({ id: pid++, owner: "TRIANGLE", shape: "TRIANGLE", metal: "SILVER", r: 3, c: 3 });
+    frames.TRIANGLE = { r: 5, c: 1 };
+
+    for (let c = 2; c <= 7; c++) {
+      const m = (c === 3) ? "GOLD" : (c === 7 ? "BRONZE" : "SILVER");
+      pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: m, r: 1, c });
+    }
+    pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: "SILVER", r: 3, c: 5 });
+    frames.SQUARE = { r: 1, c: 5 };
+
+    if (preset === "4set") {
+      for (let r = 2; r <= 7; r++) {
+        const m = (r === 4) ? "GOLD" : (r === 7 ? "BRONZE" : "SILVER");
+        pieces.push({ id: pid++, owner: "HEXAGON", shape: "HEXAGON", metal: m, r, c: 7 });
+      }
+      pieces.push({ id: pid++, owner: "HEXAGON", shape: "HEXAGON", metal: "SILVER", r: 5, c: 5 });
+      frames.HEXAGON = { r: 3, c: 7 };
+    }
+  } else if (preset === "live7261") {
+    const cPts = [[1,2,"SILVER"],[2,6,"BRONZE"],[3,5,"SILVER"],[4,7,"GOLD"],[5,4,"SILVER"],[6,3,"SILVER"],[7,1,"SILVER"]];
+    cPts.forEach(([r,c,m]) => pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: m, r, c }));
+    frames.CIRCLE = { r: 4, c: 1 };
+
+    const sPts = [[1,3,"SILVER"],[3,6,"GOLD"],[4,2,"SILVER"],[4,4,"SILVER"],[5,3,"BRONZE"],[6,7,"SILVER"],[7,5,"SILVER"]];
+    sPts.forEach(([r,c,m]) => pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: m, r, c }));
+    frames.SQUARE = { r: 1, c: 5 };
+  } else if (preset === "live7264") {
+    const cPts = [[1,2,"SILVER"],[2,6,"BRONZE"],[3,5,"SILVER"],[4,7,"GOLD"],[5,4,"SILVER"],[6,3,"SILVER"],[7,1,"SILVER"]];
+    cPts.forEach(([r,c,m]) => pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: m, r, c }));
+    frames.CIRCLE = { r: 4, c: 1 };
+
+    const sPts = [[1,1,"SILVER"],[2,4,"SILVER"],[3,6,"GOLD"],[4,2,"SILVER"],[5,3,"BRONZE"],[6,7,"SILVER"],[7,5,"SILVER"]];
+    sPts.forEach(([r,c,m]) => pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: m, r, c }));
+    frames.SQUARE = { r: 5, c: 1 };
+  }
+
+  return {
+    mode: 2,
+    preset,
+    round: 1,
+    turnOwner: turnOrder[0],
+    turnOrder,
+    pieces,
+    frames,
+    gameOver: false,
+    winnerText: "",
+    lastArrow: null,
+    log: [
+      preset === "live7261" ? I18N.m2_log_7261 : (preset === "live7264" ? I18N.m2_log_7264 : I18N.m2_log_start)
+    ]
+  };
+}
+
+function generateRandomValidWorld(owner) {
+  const cols = [1, 2, 3, 4, 5, 6, 7];
+  for (let i = cols.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cols[i], cols[j]] = [cols[j], cols[i]];
+  }
+  const goldRow = 1 + Math.floor(Math.random() * 7);
+  let bronzeRow = goldRow;
+  while (bronzeRow === goldRow) {
+    bronzeRow = 1 + Math.floor(Math.random() * 7);
+  }
+  const dist = rowDistNorthToSouth(goldRow, bronzeRow);
+  const validFrames = [];
+  for (let r = 1; r <= 7; r++) {
+    for (let c = 1; c <= 7; c++) {
+      if (r === 4 && c === 4) continue;
+      if (GRID[`${r},${c}`].vals.includes(dist)) validFrames.push({ r, c });
+    }
+  }
+  const frame = validFrames[Math.floor(Math.random() * validFrames.length)];
+  let pid = owner === "CIRCLE" ? 1 : 101;
+  const pieces = [];
+  for (let r = 1; r <= 7; r++) {
+    const m = (r === goldRow) ? "GOLD" : (r === bronzeRow ? "BRONZE" : "SILVER");
+    pieces.push({ id: pid++, owner, shape: owner, metal: m, r, c: cols[r - 1], redRing: false });
+  }
+  return { pieces, frame };
+}
+
+function applyMode3OpeningSeals(wPieces, wFrame, hPieces) {
+  const openedSeals = [];
+  wPieces.forEach(wp => {
+    const hp = hPieces.find(x => x.r === wp.r && x.c === wp.c && x.metal === wp.metal);
+    if (hp) {
+      wp.redRing = true;
+      hp.redRing = true;
+      openedSeals.push(`R${wp.r}:C${wp.c}`);
+    }
+  });
+  let unsealed0 = "";
+  if (wFrame) {
+    const wUnder = wPieces.find(p => p.r === wFrame.r && p.c === wFrame.c && p.redRing);
+    if (wUnder) {
+      wUnder.redRing = false;
+      const hUnder = hPieces.find(p => p.r === wFrame.r && p.c === wFrame.c && p.redRing);
+      if (hUnder) hUnder.redRing = false;
+      unsealed0 = fmt(I18N.m3_unsealed_0, { r: wFrame.r, c: wFrame.c });
+    }
+  }
+  return { openedSeals, unsealed0 };
+}
+
+function createMode3State(preset = "default0") {
+  let wPieces = [], hPieces = [];
+  let wFrame = { r: 7, c: 3 }, hFrame = { r: 1, c: 6 };
+  let pid = 1;
+
+  if (preset === "empty0") {
+    return {
+      mode: 3,
+      preset: "empty0",
+      round: 0,
+      subPhase: "SETUP_WANDERER",
+      hideCommands: false,
+      boards: [
+        { role: "WANDERER", owner: "CIRCLE", title: I18N.m3_b0_title, pieces: [], frame: null, lastArrow: null },
+        { role: "HUNTER",   owner: "SQUARE", title: I18N.m3_b1_title, pieces: [], frame: null, lastArrow: null }
+      ],
+      draftBaseBoards: [
+        { role: "WANDERER", owner: "CIRCLE", title: I18N.m3_b0_title, pieces: [], frame: null, lastArrow: null },
+        { role: "HUNTER",   owner: "SQUARE", title: I18N.m3_b1_title, pieces: [], frame: null, lastArrow: null }
+      ],
+      commands: {
+        0: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false },
+        1: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false }
+      },
+      gameOver: false,
+      winnerText: "",
+      log: [I18N.m3_log_empty0]
+    };
+  }
+
+  if (preset === "random0") {
+    const rw = generateRandomValidWorld("CIRCLE");
+    const rh = generateRandomValidWorld("SQUARE");
+    wPieces = rw.pieces; wFrame = rw.frame;
+    hPieces = rh.pieces; hFrame = rh.frame;
+    const { openedSeals, unsealed0 } = applyMode3OpeningSeals(wPieces, wFrame, hPieces);
+    const baseState = {
+      mode: 3,
+      preset: "random0",
+      round: 1,
+      subPhase: "PLAN_WANDERER",
+      hideCommands: false,
+      boards: [
+        { role: "WANDERER", owner: "CIRCLE", title: I18N.m3_b0_title, pieces: wPieces, frame: wFrame, lastArrow: null },
+        { role: "HUNTER",   owner: "SQUARE", title: I18N.m3_b1_title, pieces: hPieces, frame: hFrame, lastArrow: null }
+      ],
+      draftBaseBoards: null,
+      commands: {
+        0: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false },
+        1: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false }
+      },
+      gameOver: false,
+      winnerText: "",
+      log: [
+        I18N.m3_log_rand_prefix +
+        (openedSeals.length ? fmt(I18N.m3_log_rand_seals, { cells: openedSeals.join(", ") }) : I18N.m3_log_rand_none) +
+        unsealed0
+      ]
+    };
+    baseState.draftBaseBoards = deepClone(baseState.boards);
+    return baseState;
+  }
+
+  if (preset === "sample7") {
+    const w0 = [
+      [1,5,"SILVER",false], [2,1,"GOLD",false], [3,2,"SILVER",false],
+      [4,6,"SILVER",true],  [5,7,"SILVER",false], [6,4,"BRONZE",false], [7,3,"SILVER",false]
+    ];
+    w0.forEach(([r,c,m,red]) => wPieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: m, r, c, redRing: red }));
+    wFrame = { r: 6, c: 4 };
+
+    const h0 = [
+      [1,2,"GOLD",false], [2,5,"BRONZE",false], [3,4,"SILVER",false],
+      [4,6,"SILVER",true], [5,1,"SILVER",false], [6,3,"SILVER",false], [7,7,"SILVER",false]
+    ];
+    h0.forEach(([r,c,m,red]) => hPieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: m, r, c, redRing: red }));
+    hFrame = { r: 1, c: 6 };
+  } else {
+    const w0 = [
+      [1,5,"SILVER",false], [2,7,"BRONZE",false], [3,2,"SILVER",false],
+      [4,6,"SILVER",false], [5,1,"SILVER",false], [6,4,"GOLD",false], [7,3,"SILVER",false]
+    ];
+    w0.forEach(([r,c,m,red]) => wPieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: m, r, c, redRing: red }));
+    wFrame = { r: 7, c: 3 };
+
+    const h0 = [
+      [1,2,"GOLD",false], [2,5,"BRONZE",false], [3,4,"SILVER",false],
+      [4,7,"SILVER",false], [5,3,"SILVER",false], [6,1,"SILVER",false], [7,6,"SILVER",false]
+    ];
+    h0.forEach(([r,c,m,red]) => hPieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: m, r, c, redRing: red }));
+    hFrame = { r: 1, c: 6 };
+  }
+
+  const baseState = {
+    mode: 3,
+    preset,
+    round: 1,
+    subPhase: "PLAN_WANDERER",
+    hideCommands: false,
+    boards: [
+      { role: "WANDERER", owner: "CIRCLE", title: I18N.m3_b0_title, pieces: wPieces, frame: wFrame, lastArrow: null },
+      { role: "HUNTER",   owner: "SQUARE", title: I18N.m3_b1_title, pieces: hPieces, frame: hFrame, lastArrow: null }
+    ],
+    draftBaseBoards: null,
+    commands: {
+      0: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false },
+      1: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false }
+    },
+    gameOver: false,
+    winnerText: "",
+    log: [preset === "sample7" ? I18N.m3_log_sample7 : I18N.m3_log_default]
+  };
+  baseState.draftBaseBoards = deepClone(baseState.boards);
+  return baseState;
+}
+
+function createMode4State(cBronzeCol = 1, sBronzeCol = 7) {
+  const pieces = [];
+  let pid = 1;
+  for (let c = 1; c <= 7; c++) {
+    const m = (c === 4) ? "GOLD" : (c === cBronzeCol ? "BRONZE" : "SILVER");
+    pieces.push({ id: pid++, owner: "CIRCLE", shape: "CIRCLE", metal: m, r: 7, c, redRing: false, redRingShape: null });
+  }
+  for (let c = 1; c <= 7; c++) {
+    const m = (c === 4) ? "GOLD" : (c === sBronzeCol ? "BRONZE" : "SILVER");
+    pieces.push({ id: pid++, owner: "SQUARE", shape: "SQUARE", metal: m, r: 1, c, redRing: false, redRingShape: null });
+  }
+  const st = {
+    mode: 4,
+    cBronzeCol,
+    sBronzeCol,
+    round: 1,
+    turnOwner: "CIRCLE",
+    turnOrder: ["CIRCLE", "SQUARE"],
+    korkigyo: 0,
+    pieces,
+    frames: { CIRCLE: { r: 7, c: 3 }, SQUARE: { r: 1, c: 5 } },
+    sidelined: { CIRCLE: 0, SQUARE: 0 },
+    pendingRelocation: null, // v1.8.2: { initiator, displacedOwner, carrierId, validCells } — initiator selects!
+    consecutiveSkips: 0,
+    repCounts: {},
+    currentRepCount: 1,
+    gameOver: false,
+    winnerText: "",
+    lastArrow: null,
+    log: [I18N.m4_log_start]
+  };
+  const h = computeBujocskaHash(st);
+  st.repCounts[h] = 1;
+  return st;
+}
+
+/* ============================================================================
+ * 3. RULE VALIDATION & WORLD EVALUATION FUNCTIONS (v1.8.2)
+ * ========================================================================== */
+function evaluateWorld(pieces, frame, owner) {
+  const own = pieces.filter(p => p.owner === owner);
+  const rows = new Set(own.map(p => p.r));
+  const cols = new Set(own.map(p => p.c));
+  const gold = own.find(p => p.metal === "GOLD");
+  const bronze = own.find(p => p.metal === "BRONZE");
+
+  let rowDist = null;
+  let frameVals = [];
+  let frameOk = false;
+  if (gold && bronze) {
+    rowDist = rowDistNorthToSouth(gold.r, bronze.r);
+  }
+  if (frame) {
+    const onCenter = (frame.r === 4 && frame.c === 4);
+    frameVals = GRID[`${frame.r},${frame.c}`].vals;
+    frameOk = !onCenter && rowDist !== null && rowDist >= 1 && frameVals.includes(rowDist);
+  }
+  const sevenBySeven = (own.length === 7 && rows.size === 7 && cols.size === 7);
+  return {
+    count: own.length,
+    rowCount: rows.size,
+    colCount: cols.size,
+    sevenBySeven,
+    rowDist,
+    frameVals,
+    frameOnCenter: frame ? (frame.r === 4 && frame.c === 4) : false,
+    frameOk,
+    isCompleteWorld: sevenBySeven && (frame ? frameOk : true)
+  };
+}
+
+function isShieldedInMode4(state, piece) {
+  const f = state.frames[piece.owner];
+  if (!f) return false;
+  if (f.r === 4 && f.c === 4) return false;
+  return f.r === piece.r && f.c === piece.c;
+}
+
+function getRelocationCellsMode4(state, displacedOwner, ignoreCell = null) {
+  const occupied = new Set();
+  state.pieces.forEach(p => {
+    if (ignoreCell && p.r === ignoreCell.r && p.c === ignoreCell.c) return;
+    occupied.add(`${p.r},${p.c}`);
+  });
+  const primaryRow = (displacedOwner === "CIRCLE") ? 7 : 1;
+  const reserveRow = (displacedOwner === "CIRCLE") ? 6 : 2;
+  const prim = [];
+  for (let c = 1; c <= 7; c++) {
+    if (!occupied.has(`${primaryRow},${c}`)) prim.push([primaryRow, c]);
+  }
+  if (prim.length > 0) return prim;
+  const res = [];
+  for (let c = 1; c <= 7; c++) {
+    if (!occupied.has(`${reserveRow},${c}`)) res.push([reserveRow, c]);
+  }
+  return res;
+}
+
+/* Explicit atomic precondition verifier for v1.8.2 Dawn Swap (Auditor Section 2) */
+function checkDawnSwapPreconditions(state, mover, tr, tc) {
+  if (tr === 4 && tc === 4) return { ok: false, reason: "CENTRAL_EYE_FORBIDDEN", validCells: [] };
+  const opp = (mover === "CIRCLE") ? "SQUARE" : "CIRCLE";
+  const oppFrame = state.frames[opp];
+  if (oppFrame && oppFrame.r === tr && oppFrame.c === tc) {
+    return { ok: false, reason: "OPPONENT_FRAME_OCCUPIED", validCells: [] };
+  }
+  if (!(state.sidelined && state.sidelined[mover] > 0)) {
+    return { ok: false, reason: "NO_ELIGIBLE_OFFBOARD_SILVER", validCells: [] };
+  }
+  const occ = state.pieces.find(x => x.r === tr && x.c === tc);
+  if (!occ || occ.owner !== opp || !occ.redRing || occ.redRingShape !== mover) {
+    return { ok: false, reason: "NO_MATCHING_LIVE_CARRIER", validCells: [] };
+  }
+  if (isShieldedInMode4(state, occ)) {
+    return { ok: false, reason: "CARRIER_SHIELDED", validCells: [] };
+  }
+  // Note: the target cell (tr, tc) remains occupied by mover's rescued Silver, so ignoreCell is null!
+  const reloc = getRelocationCellsMode4(state, opp, null);
+  if (reloc.length === 0) {
+    return { ok: false, reason: "BOTH_STARTING_AND_RESERVE_ROWS_FULL", validCells: [] };
+  }
+  return { ok: true, reason: "OK", validCells: reloc };
+}
+
+function computeBujocskaHash(state) {
+  const pTokens = state.pieces.map(p => {
+    const sh = isShieldedInMode4(state, p) ? "S" : "U";
+    const rr = p.redRing ? `R(${p.redRingShape || ""})` : "F";
+    return `${p.r},${p.c}:${p.owner}:${p.metal}:${rr}:${sh}`;
+  }).sort().join("|");
+  const fTokens = `FC:${state.frames.CIRCLE.r},${state.frames.CIRCLE.c}|FS:${state.frames.SQUARE.r},${state.frames.SQUARE.c}`;
+  const sTokens = `OUT:${state.sidelined.CIRCLE},${state.sidelined.SQUARE}`;
+  return `${state.turnOwner}#${fTokens}#${sTokens}#${pTokens}`;
+}
+
+function getLegalMovesForUnit(state, unit) {
+  if (!unit) return [];
+  const moves = [];
+
+  if (state.mode === 1) {
+    const p = state.pieces.find(x => x.id === unit.id);
+    if (!p || p.owner !== state.turnOwner) return [];
+    const occ = new Set(state.pieces.map(x => `${x.r},${x.c}`));
+    const vals = GRID[`${p.r},${p.c}`].vals.filter(v => v >= 1);
+    vals.forEach(steps => {
+      DIAG_DIRS.forEach(d => {
+        const poly = computeBilliardPolyline(p.r, p.c, d.vr, d.vc, steps);
+        if (poly.endR === p.r && poly.endC === p.c) return;
+        if (occ.has(`${poly.endR},${poly.endC}`)) return;
+        moves.push({
+          unit, steps, dirKey: d.key, dir: d.code, dirLabel: d.label,
+          rail: getRailColor(p.r, p.c, d.vr, d.vc),
+          fromR: p.r, fromC: p.c, toR: poly.endR, toC: poly.endC,
+          pts: poly.pts, tag: "NORMAL"
+        });
+      });
+    });
+    return moves;
+  }
+
+  if (state.mode === 2) {
+    if (unit.kind === "PIECE") {
+      const p = state.pieces.find(x => x.id === unit.id);
+      if (!p || p.owner !== state.turnOwner) return [];
+      const vals = GRID[`${p.r},${p.c}`].vals;
+      if (vals.includes(0)) {
+        moves.push({
+          unit, steps: 0, dirKey: "0", dir: "0", dirLabel: I18N.dir_stay,
+          rail: "NONE", fromR: p.r, fromC: p.c, toR: p.r, toC: p.c,
+          pts: [[p.r, p.c]], tag: "STAY"
+        });
+      }
+      vals.filter(v => v >= 1).forEach(steps => {
+        DIAG_DIRS.forEach(d => {
+          const poly = computeBilliardPolyline(p.r, p.c, d.vr, d.vc, steps);
+          const occupant = state.pieces.find(x => x.r === poly.endR && x.c === poly.endC);
+          if (occupant && occupant.id !== p.id) return;
+          moves.push({
+            unit, steps, dirKey: d.key, dir: d.code, dirLabel: d.label,
+            rail: getRailColor(p.r, p.c, d.vr, d.vc),
+            fromR: p.r, fromC: p.c, toR: poly.endR, toC: poly.endC,
+            pts: poly.pts, tag: (poly.endR === p.r && poly.endC === p.c) ? "CORNER_STAY" : "NORMAL"
+          });
+        });
+      });
+    } else if (unit.kind === "FRAME") {
+      if (unit.owner !== state.turnOwner) return [];
+      const f = state.frames[unit.owner];
+      const vals = GRID[`${f.r},${f.c}`].vals;
+      const isFrameTargetOk = (tr, tc) => {
+        if (tr === 4 && tc === 4) return false;
+        for (const [ow, ofr] of Object.entries(state.frames)) {
+          if (ow !== unit.owner && ofr.r === tr && ofr.c === tc) return false;
+        }
+        const occPiece = state.pieces.find(x => x.r === tr && x.c === tc);
+        if (occPiece && occPiece.owner !== unit.owner) return false;
+        return true;
+      };
+      if (vals.includes(0) && isFrameTargetOk(f.r, f.c)) {
+        moves.push({
+          unit, steps: 0, dirKey: "0", dir: "0", dirLabel: I18N.dir_stay,
+          rail: "NONE", fromR: f.r, fromC: f.c, toR: f.r, toC: f.c,
+          pts: [[f.r, f.c]], tag: "STAY"
+        });
+      }
+      vals.filter(v => v >= 1).forEach(steps => {
+        DIAG_DIRS.forEach(d => {
+          const poly = computeBilliardPolyline(f.r, f.c, d.vr, d.vc, steps);
+          if (!isFrameTargetOk(poly.endR, poly.endC)) return;
+          moves.push({
+            unit, steps, dirKey: d.key, dir: d.code, dirLabel: d.label,
+            rail: getRailColor(f.r, f.c, d.vr, d.vc),
+            fromR: f.r, fromC: f.c, toR: poly.endR, toC: poly.endC,
+            pts: poly.pts, tag: "FRAME"
+          });
+        });
+      });
+    }
+    return moves;
+  }
+
+  if (state.mode === 3) {
+    const bIdx = unit.boardIdx;
+    const activeIdx = (state.subPhase === "PLAN_WANDERER") ? 0 : (state.subPhase === "PLAN_HUNTER" ? 1 : -1);
+    if (bIdx !== activeIdx) return [];
+    const board = state.boards[bIdx];
+    const cmd = state.commands[bIdx];
+
+    if (unit.kind === "PIECE") {
+      if (cmd.movedLeader) return [];
+      const p = board.pieces.find(x => x.id === unit.id);
+      if (!p || p.redRing) return [];
+      const sealedRows = new Set(board.pieces.filter(x => x.redRing).map(x => x.r));
+      const sealedCols = new Set(board.pieces.filter(x => x.redRing).map(x => x.c));
+      const vals = GRID[`${p.r},${p.c}`].vals;
+
+      const checkTarget = (tr, tc) => !sealedRows.has(tr) && !sealedCols.has(tc);
+
+      if (vals.includes(0) && checkTarget(p.r, p.c)) {
+        moves.push({
+          unit, steps: 0, dirKey: "0", dir: "0", dirLabel: I18N.dir_stay,
+          rail: "NONE", fromR: p.r, fromC: p.c, toR: p.r, toC: p.c,
+          pts: [[p.r, p.c]], tag: "STAY"
+        });
+      }
+      vals.filter(v => v >= 1).forEach(steps => {
+        DIAG_DIRS.forEach(d => {
+          const poly = computeBilliardPolyline(p.r, p.c, d.vr, d.vc, steps);
+          if (!checkTarget(poly.endR, poly.endC)) return;
+          const occ = board.pieces.find(x => x.r === poly.endR && x.c === poly.endC);
+          const tag = (poly.endR === p.r && poly.endC === p.c) ? "CORNER_STAY" : (occ ? "SWAP" : "SLIDE");
+          moves.push({
+            unit, steps, dirKey: d.key, dir: d.code, dirLabel: d.label,
+            rail: getRailColor(p.r, p.c, d.vr, d.vc),
+            fromR: p.r, fromC: p.c, toR: poly.endR, toC: poly.endC,
+            pts: poly.pts, tag
+          });
+        });
+      });
+    } else if (unit.kind === "FRAME") {
+      if (cmd.movedFrame) return [];
+      const f = board.frame;
+      const vals = GRID[`${f.r},${f.c}`].vals;
+      if (vals.includes(0) && !(f.r === 4 && f.c === 4)) {
+        moves.push({
+          unit, steps: 0, dirKey: "0", dir: "0", dirLabel: I18N.dir_stay,
+          rail: "NONE", fromR: f.r, fromC: f.c, toR: f.r, toC: f.c,
+          pts: [[f.r, f.c]], tag: "FRAME"
+        });
+      }
+      vals.filter(v => v >= 1).forEach(steps => {
+        DIAG_DIRS.forEach(d => {
+          const poly = computeBilliardPolyline(f.r, f.c, d.vr, d.vc, steps);
+          if (poly.endR === 4 && poly.endC === 4) return;
+          moves.push({
+            unit, steps, dirKey: d.key, dir: d.code, dirLabel: d.label,
+            rail: getRailColor(f.r, f.c, d.vr, d.vc),
+            fromR: f.r, fromC: f.c, toR: poly.endR, toC: poly.endC,
+            pts: poly.pts, tag: "FRAME"
+          });
+        });
+      });
+    }
+    return moves;
+  }
+
+  if (state.mode === 4) {
+    if (state.pendingRelocation) return [];
+    if (unit.kind === "PIECE") {
+      const p = state.pieces.find(x => x.id === unit.id);
+      if (!p || p.owner !== state.turnOwner) return [];
+      const vals = GRID[`${p.r},${p.c}`].vals;
+
+      const evalDest = (tr, tc) => {
+        if (tr === p.r && tc === p.c) return "STAY";
+        const occ = state.pieces.find(x => x.r === tr && x.c === tc);
+        if (!occ) return "NORMAL";
+        if (occ.owner === p.owner) return null;
+        if (isShieldedInMode4(state, occ)) return null;
+        if (p.metal === "GOLD" && occ.metal === "GOLD") return "HEART_TOUCH";
+        if (p.metal === "SILVER" && !p.redRing && occ.metal === "SILVER" && !occ.redRing) return "ECLIPSE";
+        return null;
+      };
+
+      if (vals.includes(0)) {
+        moves.push({
+          unit, steps: 0, dirKey: "0", dir: "0", dirLabel: I18N.dir_stay,
+          rail: "NONE", fromR: p.r, fromC: p.c, toR: p.r, toC: p.c,
+          pts: [[p.r, p.c]], tag: "STAY"
+        });
+      }
+      vals.filter(v => v >= 1).forEach(steps => {
+        DIAG_DIRS.forEach(d => {
+          const poly = computeBilliardPolyline(p.r, p.c, d.vr, d.vc, steps);
+          const kind = evalDest(poly.endR, poly.endC);
+          if (!kind) return;
+          moves.push({
+            unit, steps, dirKey: d.key, dir: d.code, dirLabel: d.label,
+            rail: getRailColor(p.r, p.c, d.vr, d.vc),
+            fromR: p.r, fromC: p.c, toR: poly.endR, toC: poly.endC,
+            pts: poly.pts, tag: kind
+          });
+        });
+      });
+    } else if (unit.kind === "FRAME") {
+      if (unit.owner !== state.turnOwner) return [];
+      const f = state.frames[unit.owner];
+      const opp = (unit.owner === "CIRCLE") ? "SQUARE" : "CIRCLE";
+      const oppFrame = state.frames[opp];
+      const vals = GRID[`${f.r},${f.c}`].vals;
+
+      const evalFrameDest = (tr, tc) => {
+        if (tr === 4 && tc === 4) return null;
+        if (oppFrame.r === tr && oppFrame.c === tc) return null;
+        const occ = state.pieces.find(x => x.r === tr && x.c === tc);
+        if (!occ) return "FRAME";
+        if (occ.owner === unit.owner) return "SHIELD_OWN";
+        const dsCheck = checkDawnSwapPreconditions(state, unit.owner, tr, tc);
+        return dsCheck.ok ? "DAWN_SWAP" : null;
+      };
+
+      if (vals.includes(0)) {
+        const k0 = evalFrameDest(f.r, f.c);
+        if (k0) {
+          moves.push({
+            unit, steps: 0, dirKey: "0", dir: "0", dirLabel: I18N.dir_stay,
+            rail: "NONE", fromR: f.r, fromC: f.c, toR: f.r, toC: f.c,
+            pts: [[f.r, f.c]], tag: k0
+          });
+        }
+      }
+      vals.filter(v => v >= 1).forEach(steps => {
+        DIAG_DIRS.forEach(d => {
+          const poly = computeBilliardPolyline(f.r, f.c, d.vr, d.vc, steps);
+          const kind = evalFrameDest(poly.endR, poly.endC);
+          if (!kind) return;
+          moves.push({
+            unit, steps, dirKey: d.key, dir: d.code, dirLabel: d.label,
+            rail: getRailColor(f.r, f.c, d.vr, d.vc),
+            fromR: f.r, fromC: f.c, toR: poly.endR, toC: poly.endC,
+            pts: poly.pts, tag: kind
+          });
+        });
+      });
+    }
+    return moves;
+  }
+  return [];
+}
+
+function getAllLegalMovesForActivePlayer(state) {
+  const all = [];
+  if (state.mode === 1) {
+    state.pieces.filter(p => p.owner === state.turnOwner).forEach(p => {
+      all.push(...getLegalMovesForUnit(state, { boardIdx: 0, kind: "PIECE", id: p.id }));
+    });
+  } else if (state.mode === 2 || state.mode === 4) {
+    state.pieces.filter(p => p.owner === state.turnOwner).forEach(p => {
+      all.push(...getLegalMovesForUnit(state, { boardIdx: 0, kind: "PIECE", id: p.id }));
+    });
+    all.push(...getLegalMovesForUnit(state, { boardIdx: 0, kind: "FRAME", owner: state.turnOwner }));
+  }
+  return all;
+}
+
+/* ============================================================================
+ * 4. MOVE EXECUTION ENGINES (MODES 1–4)
+ * ========================================================================== */
+function pushHistory() {
+  const m = ui.activeMode;
+  ui.histories[m].push(deepClone(ui.states[m]));
+  if (ui.histories[m].length > 80) ui.histories[m].shift();
+}
+
+function railName(rail) {
+  return I18N.rails[rail] || I18N.rails.NONE;
+}
+
+function executeMove(move) {
+  const state = ui.states[ui.activeMode];
+  if (state.gameOver) return;
+
+  // Atomic pre-validation BEFORE history push or any state mutation for Mode 4 Dawn Swap!
+  if (state.mode === 4 && move.unit.kind === "FRAME" && move.tag === "DAWN_SWAP") {
+    const pre = checkDawnSwapPreconditions(state, state.turnOwner, move.toR, move.toC);
+    if (!pre.ok) return; // Atomic rejection: board state & history untouched!
+  }
+
+  pushHistory();
+  ui.selectedUnit = null;
+  ui.hoveredMove = null;
+
+  /* --- MODE 1 --- */
+  if (state.mode === 1) {
+    const p = state.pieces.find(x => x.id === move.unit.id);
+    p.r = move.toR;
+    p.c = move.toC;
+    state.lastArrow = { pts: move.pts, color: move.rail === "YELLOW" ? "#facc15" : "#d946ef" };
+    state.consecutiveSkips = 0;
+    state.log.unshift(fmt(I18N.log_m1_move, {
+      round: state.round, name: SHAPE_META[p.owner].name,
+      r0: move.fromR, c0: move.fromC, steps: move.steps, dir: move.dir,
+      rail: railName(move.rail), tr: move.toR, tc: move.toC
+    }));
+
+    if (state.preset === "warmup") {
+      const w = evaluateWorld(state.pieces, null, "CIRCLE");
+      if (w.sevenBySeven) state.winnerText = I18N.m1_warmup_done;
+      state.round++;
+      renderAll();
+      return;
+    }
+
+    const wC = evaluateWorld(state.pieces, null, "CIRCLE");
+    const wS = evaluateWorld(state.pieces, null, "SQUARE");
+
+    if (state.turnOwner === "CIRCLE") {
+      if (wC.sevenBySeven) {
+        state.circleReachedFirst = true;
+        state.log.unshift(fmt(I18N.m1_circle_first, { round: state.round }));
+      }
+      state.turnOwner = "SQUARE";
+    } else {
+      if (wC.sevenBySeven && wS.sevenBySeven) {
+        state.gameOver = true;
+        state.winnerText = fmt(I18N.m1_shared_win, { round: state.round });
+      } else if (wC.sevenBySeven) {
+        state.gameOver = true;
+        state.winnerText = fmt(I18N.m1_circle_win, { round: state.round });
+      } else if (wS.sevenBySeven) {
+        state.gameOver = true;
+        state.winnerText = fmt(I18N.m1_square_win, { round: state.round });
+      } else if (state.round >= 20) {
+        state.gameOver = true;
+        const scC = wC.rowCount + wC.colCount;
+        const scS = wS.rowCount + wS.colCount;
+        state.winnerText = scC > scS
+          ? fmt(I18N.m1_r20_c, { scC, scS })
+          : scS > scC
+          ? fmt(I18N.m1_r20_s, { scC, scS })
+          : fmt(I18N.m1_r20_draw, { scC, scS });
+      } else {
+        state.round++;
+        state.turnOwner = "CIRCLE";
+      }
+    }
+    renderAll();
+    return;
+  }
+
+  /* --- MODE 2 --- */
+  if (state.mode === 2) {
+    const ownerName = SHAPE_META[state.turnOwner].name;
+    if (move.unit.kind === "PIECE") {
+      const p = state.pieces.find(x => x.id === move.unit.id);
+      p.r = move.toR; p.c = move.toC;
+      const mName = I18N.metals[p.metal];
+      state.log.unshift(fmt(I18N.log_piece_move, {
+        round: state.round, name: ownerName, metal: mName,
+        r0: move.fromR, c0: move.fromC, steps: move.steps, dirLabel: move.dirLabel, tr: move.toR, tc: move.toC
+      }));
+    } else {
+      state.frames[state.turnOwner] = { r: move.toR, c: move.toC };
+      state.log.unshift(fmt(I18N.log_frame_move, {
+        round: state.round, name: ownerName,
+        r0: move.fromR, c0: move.fromC, steps: move.steps, dirLabel: move.dirLabel, tr: move.toR, tc: move.toC
+      }));
+    }
+    state.lastArrow = { pts: move.pts, color: move.rail === "YELLOW" ? "#facc15" : (move.rail === "PURPLE" ? "#d946ef" : "#34d399") };
+
+    const idx = state.turnOrder.indexOf(state.turnOwner);
+    if (idx === state.turnOrder.length - 1) {
+      state.round++;
+      state.turnOwner = state.turnOrder[0];
+    } else {
+      state.turnOwner = state.turnOrder[idx + 1];
+    }
+    renderAll();
+    return;
+  }
+
+  /* --- MODE 3 --- */
+  if (state.mode === 3) {
+    const bIdx = move.unit.boardIdx;
+    const board = state.boards[bIdx];
+    const cmd = state.commands[bIdx];
+
+    if (move.unit.kind === "PIECE") {
+      const leader = board.pieces.find(x => x.id === move.unit.id);
+      const r0 = move.fromR, c0 = move.fromC, tr = move.toR, tc = move.toC;
+      const mName = I18N.metals[leader.metal];
+      if (r0 === tr && c0 === tc) {
+        cmd.leaderText = fmt(I18N.m3_cmd_stay, { metal: mName, r0, c0, steps: move.steps, tr, tc });
+      } else {
+        const occ = board.pieces.find(x => x.r === tr && x.c === tc);
+        if (occ) {
+          occ.r = r0; occ.c = c0;
+          leader.r = tr; leader.c = tc;
+          cmd.leaderText = fmt(I18N.m3_cmd_swap, { metal: mName, r0, c0, steps: move.steps, dir: move.dir, tr, tc });
+        } else {
+          const rowMate = board.pieces.find(x => x.r === tr && x.id !== leader.id);
+          const colMate = board.pieces.find(x => x.c === tc && x.id !== leader.id);
+          leader.r = tr; leader.c = tc;
+          if (rowMate) rowMate.r = r0;
+          if (colMate) colMate.c = c0;
+          cmd.leaderText = fmt(I18N.m3_cmd_slide, { metal: mName, r0, c0, steps: move.steps, dir: move.dir, tr, tc });
+        }
+      }
+      cmd.movedLeader = true;
+      board.lastArrow = { pts: move.pts, color: "#22c55e" };
+    } else {
+      board.frame = { r: move.toR, c: move.toC };
+      cmd.movedFrame = true;
+      cmd.frameText = fmt(I18N.m3_cmd_frame, {
+        r0: move.fromR, c0: move.fromC, steps: move.steps, dirLabel: move.dirLabel, tr: move.toR, tc: move.toC
+      });
+      board.lastArrow = { pts: move.pts, color: "#f59e0b" };
+    }
+    renderAll();
+    return;
+  }
+
+  /* --- MODE 4 (v1.8.2 INTERSTELLAR HIDE & SEEK) --- */
+  if (state.mode === 4) {
+    const mover = state.turnOwner;
+    const opp = (mover === "CIRCLE") ? "SQUARE" : "CIRCLE";
+    const moverName = SHAPE_META[mover].name;
+    state.consecutiveSkips = 0;
+    state.lastArrow = { pts: move.pts, color: move.rail === "YELLOW" ? "#facc15" : (move.rail === "PURPLE" ? "#d946ef" : "#34d399") };
+
+    if (move.unit.kind === "PIECE") {
+      const p = state.pieces.find(x => x.id === move.unit.id);
+      if (move.tag === "HEART_TOUCH") {
+        state.pieces = state.pieces.filter(x => !(x.owner === opp && x.r === move.toR && x.c === move.toC));
+        p.r = move.toR; p.c = move.toC;
+        state.gameOver = true;
+        state.winnerText = fmt(I18N.m4_win_heart, { mover: moverName, r: move.toR, c: move.toC });
+        state.log.unshift(fmt(I18N.m4_log_heart, { round: state.round, mover: moverName, r0: move.fromR, c0: move.fromC, r: move.toR, c: move.toC }));
+        renderAll();
+        return;
+      }
+      if (move.tag === "ECLIPSE") {
+        state.pieces = state.pieces.filter(x => !(x.owner === opp && x.r === move.toR && x.c === move.toC));
+        state.sidelined[opp]++;
+        p.r = move.toR; p.c = move.toC;
+        p.redRing = true;
+        p.redRingShape = opp;
+        state.log.unshift(fmt(I18N.m4_log_eclipse, {
+          round: state.round, mover: moverName, opp: SHAPE_META[opp].name,
+          r0: move.fromR, c0: move.fromC, r: move.toR, c: move.toC
+        }));
+      } else {
+        p.r = move.toR; p.c = move.toC;
+        const mName = p.metal === "GOLD" ? I18N.metals.GOLD : (p.metal === "BRONZE" ? I18N.metals.BRONZE : (p.redRing ? I18N.metals.CARRIER : I18N.metals.SILVER));
+        state.log.unshift(fmt(I18N.log_piece_move, {
+          round: state.round, name: moverName, metal: mName,
+          r0: move.fromR, c0: move.fromC, steps: move.steps, dirLabel: move.dirLabel, tr: move.toR, tc: move.toC
+        }));
+      }
+      finishMode4HalfTurn(state, mover, null);
+      renderAll();
+      return;
+    } else {
+      if (move.tag === "DAWN_SWAP") {
+        // Step (1) of atomic v1.8.2 Dawn Swap (all 4 preconditions already verified!):
+        const pre = checkDawnSwapPreconditions(state, mover, move.toR, move.toC);
+        state.frames[mover] = { r: move.toR, c: move.toC };
+        const carrierIdx = state.pieces.findIndex(x => x.owner === opp && x.r === move.toR && x.c === move.toC);
+        const carrierId = state.pieces[carrierIdx].id;
+        state.pieces.splice(carrierIdx, 1);
+        state.sidelined[mover] = state.sidelined[mover] - 1;
+        const newId = Math.max(0, ...state.pieces.map(x => x.id)) + 1;
+        state.pieces.push({
+          id: newId, owner: mover, shape: mover, metal: "SILVER",
+          r: move.toR, c: move.toC, redRing: false, redRingShape: null
+        });
+        // Step (2): Initiating player (`mover`) selects relocation cell! Victory is NOT checked yet!
+        state.pendingRelocation = {
+          initiator: mover,
+          displacedOwner: opp,
+          carrierId,
+          validCells: pre.validCells
+        };
+        state.log.unshift(fmt(I18N.m4_log_dawn, {
+          round: state.round, r: move.toR, c: move.toC, mover: moverName, opp: SHAPE_META[opp].name
+        }));
+        renderAll();
+        return;
+      } else {
+        state.frames[mover] = { r: move.toR, c: move.toC };
+        state.log.unshift(fmt(I18N.log_frame_move, {
+          round: state.round, name: moverName,
+          r0: move.fromR, c0: move.fromC, steps: move.steps, dirLabel: move.dirLabel, tr: move.toR, tc: move.toC
+        }));
+        finishMode4HalfTurn(state, mover, null);
+        renderAll();
+        return;
+      }
+    }
+  }
+}
+
+/* Complete Step (2)-(5) of v1.8.2 Dawn Swap atomically without adding a mid-move history entry */
+function completeDawnSwapRelocation(state, r, c) {
+  if (!state.pendingRelocation) return false;
+  const pr = state.pendingRelocation;
+  if (!pr.validCells.some(([vr, vc]) => vr === r && vc === c)) return false;
+  const newId = Math.max(0, ...state.pieces.map(x => x.id)) + 1;
+  state.pieces.push({
+    id: newId, owner: pr.displacedOwner, shape: pr.displacedOwner, metal: "SILVER",
+    r, c, redRing: false, redRingShape: null
+  });
+  state.log.unshift(fmt(I18N.m4_log_reloc, {
+    mover: SHAPE_META[pr.initiator].name,
+    opp: SHAPE_META[pr.displacedOwner].name,
+    r, c
+  }));
+  state.pendingRelocation = null;
+  // Step (3) finalized -> Step (4) check initiator's 7-star world, Step (5) check opponent's 7-star world!
+  finishMode4HalfTurn(state, pr.initiator, pr.displacedOwner);
+  return true;
+}
+
+function finishMode4HalfTurn(state, mover, displacedOwner) {
+  const wMover = evaluateWorld(state.pieces, state.frames[mover], mover);
+  if (wMover.isCompleteWorld) {
+    state.gameOver = true;
+    state.winnerText = fmt(I18N.m4_win_world, { winner: SHAPE_META[mover].name.toUpperCase(), dist: wMover.rowDist });
+    return;
+  }
+  if (displacedOwner) {
+    const wOpp = evaluateWorld(state.pieces, state.frames[displacedOwner], displacedOwner);
+    if (wOpp.isCompleteWorld) {
+      state.gameOver = true;
+      state.winnerText = fmt(I18N.m4_win_reloc_world, { winner: SHAPE_META[displacedOwner].name.toUpperCase() });
+      return;
+    }
+  }
+
+  if (mover === "CIRCLE") {
+    state.turnOwner = "SQUARE";
+  } else {
+    state.korkigyo = Math.min(32, state.korkigyo + 1);
+    state.turnOwner = "CIRCLE";
+  }
+
+  const h = computeBujocskaHash(state);
+  state.repCounts[h] = (state.repCounts[h] || 0) + 1;
+  state.currentRepCount = state.repCounts[h];
+  if (state.currentRepCount >= 3) {
+    state.gameOver = true;
+    state.winnerText = I18N.m4_draw_rep;
+    state.log.unshift(I18N.m4_log_rep);
+    return;
+  }
+
+  if (mover === "SQUARE" && state.korkigyo >= 32) {
+    resolveMode4EndOf32(state, I18N.m4_end32_reason);
+  } else if (mover === "SQUARE") {
+    state.round++;
+  }
+}
+
+function resolveMode4EndOf32(state, reasonPrefix) {
+  state.gameOver = true;
+  const wC = evaluateWorld(state.pieces, state.frames.CIRCLE, "CIRCLE");
+  const wS = evaluateWorld(state.pieces, state.frames.SQUARE, "SQUARE");
+  if (wC.count !== wS.count) {
+    const win = wC.count > wS.count ? I18N.circle_south_upper : I18N.square_north_upper;
+    state.winnerText = fmt(I18N.m4_end32_stars, { prefix: reasonPrefix, win, c1: wC.count, c2: wS.count });
+  } else {
+    const scC = wC.rowCount + wC.colCount;
+    const scS = wS.rowCount + wS.colCount;
+    if (scC !== scS) {
+      const win = scC > scS ? I18N.circle_south_upper : I18N.square_north_upper;
+      state.winnerText = fmt(I18N.m4_end32_lines, { prefix: reasonPrefix, win, s1: scC, s2: scS });
+    } else {
+      state.winnerText = fmt(I18N.m4_end32_draw, { prefix: reasonPrefix, c1: wC.count, c2: wS.count, s1: scC, s2: scS });
+    }
+  }
+}
+
+/* ============================================================================
+ * 5. SVG BOARD RENDERER (3132 × 3132)
+ * ========================================================================== */
+function polyPts(cx, cy, rad, sides, degOffset = -90) {
+  const pts = [];
+  for (let i = 0; i < sides; i++) {
+    const a = (degOffset * Math.PI / 180) + (i * 2 * Math.PI / sides);
+    pts.push(`${(cx + rad * Math.cos(a)).toFixed(1)},${(cy + rad * Math.sin(a)).toFixed(1)}`);
+  }
+  return pts.join(" ");
+}
+
+function renderPieceSVG(p, isSelected) {
+  const { x, y } = cellCenter(p.r, p.c);
+  const meta = SHAPE_META[p.shape];
+  let fill = "#dde5f0", stroke = meta.stroke, txtCol = "#111827", label = "";
+
+  if (p.metal === "EQUAL") {
+    fill = (p.shape === "CIRCLE") ? "#38bdf8" : "#facc15";
+    stroke = "#0f172a";
+    label = meta.short;
+  } else if (p.metal === "GOLD") {
+    fill = "#ffd23f"; stroke = "#78350f"; label = I18N.gold_letter;
+  } else if (p.metal === "BRONZE") {
+    fill = "#cd7f32"; stroke = "#451a03"; txtCol = "#fffbeb"; label = I18N.bronze_letter;
+  } else {
+    fill = "#e2e8f0"; stroke = meta.stroke; label = "";
+  }
+
+  const selGlow = isSelected
+    ? `<circle cx="${x}" cy="${y}" r="91" fill="none" stroke="#ffffff" stroke-width="9" stroke-dasharray="16 10"/>`
+    : "";
+
+  const sw = 11, haloSw = 18;
+  let body = "";
+  if (p.shape === "CIRCLE") {
+    body = `<circle cx="${x}" cy="${y}" r="68" fill="none" stroke="#111827" stroke-width="${haloSw}"/>
+            <circle cx="${x}" cy="${y}" r="68" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  } else if (p.shape === "SQUARE") {
+    const hs = 61;
+    body = `<rect x="${x - hs}" y="${y - hs}" width="${2 * hs}" height="${2 * hs}" rx="15" fill="none" stroke="#111827" stroke-width="${haloSw}"/>
+            <rect x="${x - hs}" y="${y - hs}" width="${2 * hs}" height="${2 * hs}" rx="15" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  } else if (p.shape === "TRIANGLE") {
+    const pts = polyPts(x, y + 12, 78, 3, -90);
+    body = `<polygon points="${pts}" fill="none" stroke="#111827" stroke-width="${haloSw}" stroke-linejoin="round"/>
+            <polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  } else {
+    const pts = polyPts(x, y, 72, 6, -90);
+    body = `<polygon points="${pts}" fill="none" stroke="#111827" stroke-width="${haloSw}" stroke-linejoin="round"/>
+            <polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  }
+
+  let redOverlay = "";
+  if (p.redRing) {
+    if (p.redRingShape === "SQUARE") {
+      redOverlay = `<rect x="${x - 76}" y="${y - 76}" width="152" height="152" rx="20" fill="none" stroke="#ef4444" stroke-width="13"/>`;
+    } else {
+      redOverlay = `<circle cx="${x}" cy="${y}" r="83" fill="none" stroke="#ef4444" stroke-width="13"/>`;
+    }
+  }
+
+  const txt = label
+    ? `<text x="${x}" y="${y + (p.shape === "TRIANGLE" ? 24 : 15)}" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="42" font-weight="900" fill="${txtCol}" pointer-events="none">${label}</text>`
+    : "";
+
+  return `<g class="piece-node" data-piece-id="${p.id}">${selGlow}${body}${redOverlay}${txt}</g>`;
+}
+
+function renderFrameSVG(owner, r, c, isSelected) {
+  const { x, y } = cellCenter(r, c);
+  const col = SHAPE_META[owner].frameCol;
+  const sel = isSelected ? `<rect x="${x - 161}" y="${y - 161}" width="322" height="322" rx="28" fill="none" stroke="#ffffff" stroke-width="10" stroke-dasharray="20 12"/>` : "";
+  let shapeSvg = "";
+  if (owner === "CIRCLE") {
+    shapeSvg = `<circle cx="${x}" cy="${y}" r="147" fill="none" stroke="#261405" stroke-width="18"/>
+                <circle cx="${x}" cy="${y}" r="147" fill="none" stroke="${col}" stroke-width="11"/>
+                <circle cx="${x}" cy="${y}" r="142" fill="none" stroke="#fbd38d" stroke-width="2.5" opacity="0.75"/>`;
+  } else if (owner === "SQUARE") {
+    shapeSvg = `<rect x="${x - 146}" y="${y - 146}" width="292" height="292" rx="22" fill="none" stroke="#261405" stroke-width="18"/>
+                <rect x="${x - 146}" y="${y - 146}" width="292" height="292" rx="22" fill="none" stroke="${col}" stroke-width="11"/>
+                <rect x="${x - 141}" y="${y - 141}" width="282" height="282" rx="19" fill="none" stroke="#fbd38d" stroke-width="2.5" opacity="0.75"/>`;
+  } else if (owner === "TRIANGLE") {
+    shapeSvg = `<rect x="${x - 145}" y="${y - 145}" width="290" height="290" rx="26" fill="none" stroke="#261405" stroke-width="17"/>
+                <rect x="${x - 145}" y="${y - 145}" width="290" height="290" rx="26" fill="none" stroke="${col}" stroke-width="10" stroke-dasharray="28 12"/>
+                <polygon points="${polyPts(x - 122, y - 118, 27, 3, -90)}" fill="${col}" stroke="#261405" stroke-width="5"/>`;
+  } else {
+    const pts = polyPts(x, y, 156, 6, -90);
+    shapeSvg = `<polygon points="${pts}" fill="none" stroke="#261405" stroke-width="18" stroke-linejoin="round"/>
+                <polygon points="${pts}" fill="none" stroke="${col}" stroke-width="11" stroke-linejoin="round"/>`;
+  }
+  return `<g pointer-events="none">${sel}${shapeSvg}</g>`;
+}
+
+function renderPolylineSVG(pts, color, withHopNumbers = false) {
+  if (!pts || pts.length < 2) return "";
+  const svgPts = pts.map(([r, c]) => {
+    const p = cellCenter(r, c);
+    return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+  }).join(" ");
+
+  let badges = "";
+  if (withHopNumbers) {
+    let hop = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [r, c] = pts[i];
+      const p = cellCenter(r, c);
+      if (Number.isInteger(r) && Number.isInteger(c)) {
+        hop++;
+        badges += `<circle cx="${p.x + 92}" cy="${p.y - 92}" r="34" fill="#0f172a" stroke="${color}" stroke-width="6"/>
+                   <text x="${p.x + 92}" y="${p.y - 78}" text-anchor="middle" font-size="40" font-weight="900" fill="#ffffff">${hop}</text>`;
+      } else {
+        badges += `<circle cx="${p.x}" cy="${p.y}" r="22" fill="#ffffff" stroke="${color}" stroke-width="8"/>`;
+      }
+    }
+  }
+
+  return `<g pointer-events="none">
+    <polyline points="${svgPts}" fill="none" stroke="#090d16" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" opacity="0.82"/>
+    <polyline points="${svgPts}" fill="none" stroke="${color}" stroke-width="18" stroke-dasharray="34 18" stroke-linecap="round" stroke-linejoin="round"/>
+    ${badges}
+  </g>`;
+}
+
+function buildSingleBoardSVG(boardIdx, pieces, framesMap, lastArrow, cycleStep = null) {
+  const state = ui.states[ui.activeMode];
+  const legalMoves = (!ui.sandbox && ui.selectedUnit && ui.selectedUnit.boardIdx === boardIdx)
+    ? getLegalMovesForUnit(state, ui.selectedUnit)
+    : [];
+
+  const targetMap = {};
+  legalMoves.forEach(m => {
+    const k = `${m.toR},${m.toC}`;
+    if (!targetMap[k]) targetMap[k] = [];
+    targetMap[k].push(m);
+  });
+
+  const relocSet = new Set();
+  if (state.mode === 4 && state.pendingRelocation) {
+    state.pendingRelocation.validCells.forEach(([r, c]) => relocSet.add(`${r},${c}`));
+  }
+
+  let overlays = "";
+
+  if (ui.showCoords) {
+    for (let c = 1; c <= 7; c++) {
+      const { x } = cellCenter(1, c);
+      overlays += `<rect x="${x - 56}" y="300" width="112" height="62" rx="14" fill="rgba(15,23,42,0.88)" stroke="#f6c844" stroke-width="4"/>
+                   <text x="${x}" y="344" text-anchor="middle" font-size="42" font-weight="900" fill="#f6c844">C${c}</text>`;
+    }
+    for (let r = 1; r <= 7; r++) {
+      const { y } = cellCenter(r, 1);
+      overlays += `<rect x="278" y="${y - 31}" width="88" height="62" rx="14" fill="rgba(15,23,42,0.88)" stroke="#f6c844" stroke-width="4"/>
+                   <text x="322" y="${y + 14}" text-anchor="middle" font-size="40" font-weight="900" fill="#f6c844">R${r}</text>`;
+    }
+  }
+
+  if (ui.showDigits) {
+    for (let r = 1; r <= 7; r++) {
+      for (let c = 1; c <= 7; c++) {
+        const x0 = M22_IX0 + (c - 1) * M22_CELL;
+        const y0 = M22_IY0 + (r - 1) * M22_CELL;
+        const label = (r === 4 && c === 4) ? "0–6" : GRID[`${r},${c}`].vals.join("·");
+        overlays += `<rect x="${x0 + 14}" y="${y0 + 14}" width="128" height="48" rx="10" fill="rgba(15,23,42,0.84)" stroke="#94a3b8" stroke-width="2" pointer-events="none"/>
+                     <text x="${x0 + 78}" y="${y0 + 48}" text-anchor="middle" font-size="32" font-weight="800" fill="#f8fafc" pointer-events="none">${label}</text>`;
+      }
+    }
+  }
+
+  if (cycleStep !== null) {
+    const kp = getCycleTrackPos(cycleStep);
+    overlays += `<g pointer-events="none">
+      <circle cx="${kp.x}" cy="${kp.y}" r="118" fill="#134e4a" stroke="#f6c844" stroke-width="14"/>
+      <text x="${kp.x}" y="${kp.y - 12}" text-anchor="middle" font-size="32" font-weight="900" fill="#99f6e4">${I18N.cycle_svg_label}</text>
+      <text x="${kp.x}" y="${kp.y + 42}" text-anchor="middle" font-size="48" font-weight="900" fill="#f6c844">${cycleStep}/32</text>
+    </g>`;
+  }
+
+  const lastArrowSvg = (lastArrow && lastArrow.pts && lastArrow.pts.length >= 2)
+    ? `<g id="lastArrowLayer-${boardIdx}" pointer-events="none">${renderPolylineSVG(lastArrow.pts, lastArrow.color, false)}</g>`
+    : `<g id="lastArrowLayer-${boardIdx}" pointer-events="none"></g>`;
+  overlays += lastArrowSvg;
+
+  Object.entries(targetMap).forEach(([key, mList]) => {
+    const [r, c] = key.split(",").map(Number);
+    const x0 = M22_IX0 + (c - 1) * M22_CELL;
+    const y0 = M22_IY0 + (r - 1) * M22_CELL;
+    const { x, y } = cellCenter(r, c);
+    const isAttack = mList.some(m => m.tag === "HEART_TOUCH" || m.tag === "ECLIPSE" || m.tag === "DAWN_SWAP");
+    const col = isAttack ? "#ef4444" : "#22c55e";
+    overlays += `<g pointer-events="none">
+      <rect x="${x0 + 10}" y="${y0 + 10}" width="${M22_CELL - 20}" height="${M22_CELL - 20}" rx="22"
+            fill="${isAttack ? 'rgba(239,68,68,0.24)' : 'rgba(34,197,94,0.22)'}" stroke="${col}" stroke-width="10"/>
+      <circle cx="${x}" cy="${y}" r="42" fill="${col}" opacity="0.88"/>
+    </g>`;
+  });
+
+  if (!ui.sandbox && state.mode === 3 && ((state.subPhase === "SETUP_WANDERER" && boardIdx === 0) || (state.subPhase === "SETUP_HUNTER" && boardIdx === 1))) {
+    const b = state.boards[boardIdx];
+    const usedR = new Set(b.pieces.map(p => p.r));
+    const usedC = new Set(b.pieces.map(p => p.c));
+    if (b.pieces.length < 7) {
+      for (let r = 1; r <= 7; r++) {
+        for (let c = 1; c <= 7; c++) {
+          if (!usedR.has(r) && !usedC.has(c)) {
+            const x0 = M22_IX0 + (c - 1) * M22_CELL;
+            const y0 = M22_IY0 + (r - 1) * M22_CELL;
+            overlays += `<rect x="${x0 + 12}" y="${y0 + 12}" width="${M22_CELL - 24}" height="${M22_CELL - 24}" rx="22"
+                               fill="rgba(34,197,94,0.16)" stroke="#22c55e" stroke-width="8" pointer-events="none"/>`;
+          }
+        }
+      }
+    } else if (!b.frame) {
+      const g = b.pieces.find(p => p.metal === "GOLD");
+      const br = b.pieces.find(p => p.metal === "BRONZE");
+      const dist = rowDistNorthToSouth(g.r, br.r);
+      for (let r = 1; r <= 7; r++) {
+        for (let c = 1; c <= 7; c++) {
+          if (r === 4 && c === 4) continue;
+          if (GRID[`${r},${c}`].vals.includes(dist)) {
+            const x0 = M22_IX0 + (c - 1) * M22_CELL;
+            const y0 = M22_IY0 + (r - 1) * M22_CELL;
+            overlays += `<rect x="${x0 + 12}" y="${y0 + 12}" width="${M22_CELL - 24}" height="${M22_CELL - 24}" rx="22"
+                               fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="10" pointer-events="none"/>`;
+          }
+        }
+      }
+    }
+  }
+
+  relocSet.forEach(key => {
+    const [r, c] = key.split(",").map(Number);
+    const x0 = M22_IX0 + (c - 1) * M22_CELL;
+    const y0 = M22_IY0 + (r - 1) * M22_CELL;
+    overlays += `<rect x="${x0 + 10}" y="${y0 + 10}" width="${M22_CELL - 20}" height="${M22_CELL - 20}" rx="22"
+                       fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="12" pointer-events="none"/>`;
+  });
+
+  pieces.forEach(p => {
+    const isSel = ui.selectedUnit && ui.selectedUnit.boardIdx === boardIdx && ui.selectedUnit.kind === "PIECE" && ui.selectedUnit.id === p.id;
+    overlays += renderPieceSVG(p, isSel);
+  });
+
+  Object.entries(framesMap).forEach(([owner, fPos]) => {
+    if (!fPos) return;
+    const isSel = ui.selectedUnit && ui.selectedUnit.boardIdx === boardIdx && ui.selectedUnit.kind === "FRAME" && ui.selectedUnit.owner === owner;
+    overlays += renderFrameSVG(owner, fPos.r, fPos.c, isSel);
+  });
+
+  let initialHoverSvg = "";
+  if (ui.hoveredMove && ui.hoveredMove.unit.boardIdx === boardIdx) {
+    const col = ui.hoveredMove.rail === "YELLOW" ? "#facc15" : (ui.hoveredMove.rail === "PURPLE" ? "#e879f9" : "#34d399");
+    initialHoverSvg = renderPolylineSVG(ui.hoveredMove.pts, col, true);
+  }
+  overlays += `<g id="hoverLayer-${boardIdx}" pointer-events="none">${initialHoverSvg}</g>`;
+
+  let hitGrid = "";
+  for (let r = 1; r <= 7; r++) {
+    for (let c = 1; c <= 7; c++) {
+      const x0 = M22_IX0 + (c - 1) * M22_CELL;
+      const y0 = M22_IY0 + (r - 1) * M22_CELL;
+      hitGrid += `<rect class="clickable-cell" data-board="${boardIdx}" data-r="${r}" data-c="${c}"
+                        x="${x0}" y="${y0}" width="${M22_CELL}" height="${M22_CELL}" fill="transparent"/>`;
+    }
+  }
+
+  return `<svg class="board-svg" viewBox="0 0 3132 3132" xmlns="http://www.w3.org/2000/svg">
+    <image href="${BOARD_IMAGE_HREF}" x="0" y="0" width="3132" height="3132" decoding="async"/>
+    ${overlays}
+    ${hitGrid}
+  </svg>`;
+}
+
+/* ============================================================================
+ * 6. UI RENDERING & EVENT BINDING
+ * ========================================================================== */
+function renderAll() {
+  if (typeof document === "undefined") return;
+  const state = ui.states[ui.activeMode];
+  const ws = document.getElementById("workspace");
+  const boardsArea = document.getElementById("boardsArea");
+  const sidebar = document.getElementById("sidebar");
+
+  document.querySelectorAll(".mode-tab").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.mode) === ui.activeMode);
+  });
+  document.getElementById("btnCoords").textContent = ui.showCoords ? I18N.btn_coords_on : I18N.btn_coords_off;
+  document.getElementById("btnCoords").classList.toggle("toggle-on", ui.showCoords);
+  document.getElementById("btnDigits").textContent = ui.showDigits ? I18N.btn_digits_on : I18N.btn_digits_off;
+  document.getElementById("btnDigits").classList.toggle("toggle-on", ui.showDigits);
+  document.getElementById("btnSandbox").textContent = ui.sandbox ? I18N.btn_sandbox_on : I18N.btn_sandbox_off;
+  document.getElementById("btnSandbox").classList.toggle("sandbox-on", ui.sandbox);
+  document.getElementById("btnUndo").disabled = (ui.histories[ui.activeMode].length === 0);
+
+  if (state.mode === 3) {
+    ws.classList.add("dual-mode");
+    const showSecret = state.hideCommands;
+    const hideB0 = showSecret && (state.subPhase === "PLAN_HUNTER" || state.subPhase === "SETUP_HUNTER");
+    const hideB1 = showSecret && (state.subPhase === "PLAN_WANDERER" || state.subPhase === "SETUP_WANDERER");
+    const b0 = hideB0 ? state.draftBaseBoards[0] : state.boards[0];
+    const b1 = hideB1 ? state.draftBaseBoards[1] : state.boards[1];
+    boardsArea.innerHTML = `
+      <div class="board-wrap">
+        <div class="board-caption">${b0.title}${(state.subPhase === "PLAN_WANDERER" || state.subPhase === "SETUP_WANDERER") ? I18N.m3_active_tag : ""}</div>
+        ${buildSingleBoardSVG(0, b0.pieces, { CIRCLE: b0.frame }, b0.lastArrow, null)}
+      </div>
+      <div class="board-wrap">
+        <div class="board-caption">${b1.title}${(state.subPhase === "PLAN_HUNTER" || state.subPhase === "SETUP_HUNTER") ? I18N.m3_active_tag : ""}</div>
+        ${buildSingleBoardSVG(1, b1.pieces, { SQUARE: b1.frame }, b1.lastArrow, null)}
+      </div>
+    `;
+  } else {
+    ws.classList.remove("dual-mode");
+    boardsArea.innerHTML = `
+      <div class="board-wrap">
+        ${buildSingleBoardSVG(0, state.pieces, state.frames, state.lastArrow, state.mode === 4 ? state.korkigyo : null)}
+      </div>
+    `;
+  }
+
+  sidebar.innerHTML = buildSidebarHTML(state);
+  bindDynamicEvents();
+}
+
+function hasAnyValidCommandM3(baseBoard) {
+  const f = baseBoard.frame;
+  const fVals = GRID[`${f.r},${f.c}`].vals;
+  const reachFrames = [];
+  if (fVals.includes(0) && !(f.r === 4 && f.c === 4)) reachFrames.push([f.r, f.c]);
+  fVals.filter(v => v >= 1).forEach(st => {
+    DIAG_DIRS.forEach(d => {
+      const poly = computeBilliardPolyline(f.r, f.c, d.vr, d.vc, st);
+      if (!(poly.endR === 4 && poly.endC === 4)) reachFrames.push([poly.endR, poly.endC]);
+    });
+  });
+
+  const curW = evaluateWorld(baseBoard.pieces, baseBoard.frame, baseBoard.owner);
+  if (curW.sevenBySeven && curW.rowDist >= 1) {
+    if (reachFrames.some(([fr, fc]) => GRID[`${fr},${fc}`].vals.includes(curW.rowDist))) return true;
+  }
+
+  const sealedRows = new Set(baseBoard.pieces.filter(x => x.redRing).map(x => x.r));
+  const sealedCols = new Set(baseBoard.pieces.filter(x => x.redRing).map(x => x.c));
+
+  for (const p of baseBoard.pieces) {
+    if (p.redRing) continue;
+    const pVals = GRID[`${p.r},${p.c}`].vals;
+    const targets = [];
+    if (pVals.includes(0) && !sealedRows.has(p.r) && !sealedCols.has(p.c)) targets.push([p.r, p.c]);
+    pVals.filter(v => v >= 1).forEach(st => {
+      DIAG_DIRS.forEach(d => {
+        const poly = computeBilliardPolyline(p.r, p.c, d.vr, d.vc, st);
+        if (!sealedRows.has(poly.endR) && !sealedCols.has(poly.endC)) targets.push([poly.endR, poly.endC]);
+      });
+    });
+
+    for (const [tr, tc] of targets) {
+      const sim = deepClone(baseBoard.pieces);
+      const leader = sim.find(x => x.id === p.id);
+      if (!(tr === p.r && tc === p.c)) {
+        const occ = sim.find(x => x.r === tr && x.c === tc);
+        if (occ) {
+          occ.r = p.r; occ.c = p.c;
+          leader.r = tr; leader.c = tc;
+        } else {
+          const rm = sim.find(x => x.r === tr && x.id !== leader.id);
+          const cm = sim.find(x => x.c === tc && x.id !== leader.id);
+          leader.r = tr; leader.c = tc;
+          if (rm) rm.r = p.r;
+          if (cm) cm.c = p.c;
+        }
+      }
+      const wStay = evaluateWorld(sim, baseBoard.frame, baseBoard.owner);
+      if (wStay.isCompleteWorld) return true;
+      if (wStay.sevenBySeven && wStay.rowDist >= 1) {
+        if (reachFrames.some(([fr, fc]) => GRID[`${fr},${fc}`].vals.includes(wStay.rowDist))) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function buildWorldCardHTML(title, w, extraLine = "", isActive = false, hasFrame = true) {
+  const ready = hasFrame ? w.isCompleteWorld : w.sevenBySeven;
+  const cls = `world-box ${ready ? "ready" : ""} ${isActive ? "active-turn" : ""}`;
+  const badge = ready
+    ? `<span class="badge badge-ok">${I18N.world_ready}</span>`
+    : `<span class="badge badge-wait">${fmt(I18N.world_rc, { r: w.rowCount, c: w.colCount })}</span>`;
+  let frameLine = "";
+  if (hasFrame) {
+    const fStatus = w.frameOnCenter
+      ? `<span class="badge badge-err">${I18N.frame_r4c4_err}</span>`
+      : w.rowDist === null
+      ? `<span class="badge badge-wait">${I18N.frame_building}</span>`
+      : w.rowDist === 0
+      ? `<span class="badge badge-wait">${I18N.frame_zero_wait}</span>`
+      : w.frameOk
+      ? `<span class="badge badge-ok">${I18N.frame_match}</span>`
+      : `<span class="badge badge-err">${I18N.frame_mismatch}</span>`;
+    const rdTxt = (w.rowDist === null) ? "—" : w.rowDist;
+    const fvTxt = w.frameVals.length ? `{${w.frameVals.join(", ")}}` : "—";
+    frameLine = `<div style="margin-top:3px;color:#cbd5e1;">${fmt(I18N.frame_line, { rd: rdTxt, fv: fvTxt, status: fStatus })}</div>`;
+  }
+  return `<div class="${cls}">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <b style="color:#f8fafc;">${title}</b>
+      ${badge}
+    </div>
+    ${frameLine}
+    ${extraLine ? `<div style="margin-top:3px;color:#94a3b8;">${extraLine}</div>` : ""}
+  </div>`;
+}
+
+function buildSidebarHTML(state) {
+  let html = "";
+
+  if (ui.sandbox) {
+    html += `<div class="status-banner warn">${I18N.banner_sandbox}</div>`;
+  } else if (state.gameOver || state.winnerText) {
+    html += `<div class="status-banner win">${state.winnerText}</div>`;
+  } else if (state.mode === 4 && state.pendingRelocation) {
+    const moverName = SHAPE_META[state.pendingRelocation.initiator].name;
+    const oppName = SHAPE_META[state.pendingRelocation.displacedOwner].name;
+    html += `<div class="status-banner warn">${fmt(I18N.m4_banner_reloc, { mover: moverName, opp: oppName })}</div>`;
+  } else if (state.mode === 3) {
+    let phaseTxt = "";
+    if (state.subPhase === "SETUP_WANDERER" || state.subPhase === "SETUP_HUNTER") {
+      const b = state.boards[state.subPhase === "SETUP_WANDERER" ? 0 : 1];
+      const who = state.subPhase === "SETUP_WANDERER" ? I18N.m3_setup_who_w : I18N.m3_setup_who_h;
+      const nextItem = b.pieces.length === 0 ? I18N.m3_next_gold
+        : b.pieces.length === 1 ? I18N.m3_next_bronze
+        : b.pieces.length < 7 ? fmt(I18N.m3_next_silver, { idx: b.pieces.length - 1 })
+        : !b.frame ? I18N.m3_next_frame
+        : I18N.m3_next_done;
+      phaseTxt = fmt(I18N.m3_banner_setup, { who, nextItem });
+    } else if (state.subPhase === "READY_OPENING") {
+      phaseTxt = I18N.m3_banner_ready0;
+    } else if (state.subPhase === "PLAN_WANDERER") {
+      phaseTxt = fmt(I18N.m3_banner_plan_w, { round: state.round });
+    } else if (state.subPhase === "PLAN_HUNTER") {
+      phaseTxt = fmt(I18N.m3_banner_plan_h, { round: state.round });
+    } else {
+      phaseTxt = fmt(I18N.m3_banner_ready_rev, { round: state.round });
+    }
+    html += `<div class="status-banner">${phaseTxt}</div>`;
+  } else {
+    const pName = SHAPE_META[state.turnOwner].name;
+    html += `<div class="status-banner">${fmt(I18N.banner_turn, {
+      round: state.round, name: pName, orFrame: state.mode >= 2 ? I18N.banner_or_frame : ""
+    })}</div>`;
+  }
+
+  if (state.mode === 1) {
+    html += `<div class="card">
+      <div class="card-hdr"><span>${I18N.m1_hdr_presets}</span></div>
+      <div class="presets-row">
+        <button class="btn ${state.preset === 'standard' ? 'toggle-on' : ''}" data-preset1="standard">${I18N.m1_btn_std}</button>
+        <button class="btn ${state.preset === 'warmup' ? 'toggle-on' : ''}" data-preset1="warmup">${I18N.m1_btn_warm}</button>
+      </div>
+    </div>`;
+    const wC = evaluateWorld(state.pieces, null, "CIRCLE");
+    const allCards = [buildWorldCardHTML(I18N.circle_south, wC, "", state.turnOwner === "CIRCLE", false)];
+    if (state.preset !== "warmup") {
+      const wS = evaluateWorld(state.pieces, null, "SQUARE");
+      allCards.push(buildWorldCardHTML(I18N.square_north, wS, "", state.turnOwner === "SQUARE", false));
+    }
+    html += `<div class="card"><div class="card-hdr"><span>${I18N.m1_hdr_status}</span></div><div class="world-grid">${allCards.join("")}</div></div>`;
+  }
+
+  if (state.mode === 2) {
+    html += `<div class="card">
+      <div class="card-hdr"><span>${I18N.m2_hdr_presets}</span></div>
+      <div class="presets-row">
+        <button class="btn ${state.preset === '2set' ? 'toggle-on' : ''}" data-preset2="2set">${I18N.m2_btn_2set}</button>
+        <button class="btn ${state.preset === '3set' ? 'toggle-on' : ''}" data-preset2="3set">${I18N.m2_btn_3set}</button>
+        <button class="btn ${state.preset === '4set' ? 'toggle-on' : ''}" data-preset2="4set">${I18N.m2_btn_4set}</button>
+        <button class="btn gold ${state.preset === 'live7261' ? 'toggle-on' : ''}" data-preset2="live7261">${I18N.m2_btn_7261}</button>
+        <button class="btn green ${state.preset === 'live7264' ? 'toggle-on' : ''}" data-preset2="live7264">${I18N.m2_btn_7264}</button>
+      </div>
+    </div>`;
+
+    let readyCount = 0;
+    const cards = state.turnOrder.map(ow => {
+      const w = evaluateWorld(state.pieces, state.frames[ow], ow);
+      if (w.isCompleteWorld) readyCount++;
+      return buildWorldCardHTML(
+        fmt(I18N.card_frame_title, { name: SHAPE_META[ow].name, r: state.frames[ow].r, c: state.frames[ow].c }),
+        w, "", state.turnOwner === ow, true
+      );
+    });
+    const total = state.turnOrder.length;
+    const peakText = total === 2
+      ? (readyCount === 2 ? I18N.m2_peak_2_2 : readyCount === 1 ? I18N.m2_peak_1_2 : I18N.m2_peak_0_2)
+      : fmt(I18N.m2_peak_n, { ready: readyCount, total });
+
+    const activeWorld = evaluateWorld(state.pieces, state.frames[state.turnOwner], state.turnOwner);
+    const restBtn = (!state.gameOver && activeWorld.isCompleteWorld)
+      ? `<button class="btn green" id="btnRestTeammate" style="margin-top:6px;width:100%;">${fmt(I18N.m2_rest_btn, { name: SHAPE_META[state.turnOwner].name })}</button>`
+      : "";
+
+    html += `<div class="card">
+      <div class="card-hdr"><span>${I18N.m2_hdr_peaks}</span><span>${peakText}</span></div>
+      <div class="world-grid">${cards.join("")}</div>
+      ${restBtn}
+    </div>`;
+  }
+
+  if (state.mode === 3) {
+    const wW = evaluateWorld(state.boards[0].pieces, state.boards[0].frame, "CIRCLE");
+    const wH = evaluateWorld(state.boards[1].pieces, state.boards[1].frame, "SQUARE");
+    const sealCount = state.boards[0].pieces.filter(p => p.redRing).length;
+    const goldPiece = state.boards[0].pieces.find(p => p.metal === "GOLD");
+
+    html += `<div class="card">
+      <div class="card-hdr"><span>${I18N.m3_hdr_presets}</span></div>
+      <div class="presets-row">
+        <button class="btn ${state.preset === 'empty0' ? 'toggle-on' : ''}" data-preset3="empty0">${I18N.m3_btn_empty0}</button>
+        <button class="btn ${state.preset === 'random0' ? 'toggle-on' : ''}" data-preset3="random0">${I18N.m3_btn_random0}</button>
+        <button class="btn ${state.preset === 'default0' ? 'toggle-on' : ''}" data-preset3="default0">${I18N.m3_btn_default0}</button>
+        <button class="btn gold ${state.preset === 'sample7' ? 'toggle-on' : ''}" data-preset3="sample7">${I18N.m3_btn_sample7}</button>
+        <button class="btn ${state.hideCommands ? 'toggle-on' : ''}" id="btnToggleSecret">${state.hideCommands ? I18N.m3_btn_hide_on : I18N.m3_btn_hide_off}</button>
+      </div>
+    </div>`;
+
+    const activeIdx = state.subPhase === "PLAN_WANDERER" ? 0 : (state.subPhase === "PLAN_HUNTER" ? 1 : -1);
+    const setupIdx = state.subPhase === "SETUP_WANDERER" ? 0 : (state.subPhase === "SETUP_HUNTER" ? 1 : -1);
+    let cmdControls = "";
+    if (!state.gameOver && setupIdx !== -1) {
+      const sb = state.boards[setupIdx];
+      const sw = setupIdx === 0 ? wW : wH;
+      const setupComplete = (sb.frame !== null && sw.isCompleteWorld);
+      cmdControls = `
+        <div style="margin-top:6px;padding:7px;background:#111827;border-radius:6px;font-size:12px;">
+          <div>${fmt(I18N.m3_placed_info, { cnt: sb.pieces.length, frame: sb.frame ? `R${sb.frame.r}:C${sb.frame.c}` : I18N.m3_frame_none })}</div>
+          <div style="display:flex;gap:6px;margin-top:7px;">
+            <button class="btn" id="btnClearSetup0">${I18N.m3_btn_clear0}</button>
+            <button class="btn green" id="btnLockSetup0" ${setupComplete ? "" : "disabled"} style="flex:1;">${I18N.m3_btn_lock0}</button>
+          </div>
+        </div>`;
+    } else if (!state.gameOver && state.subPhase === "READY_OPENING") {
+      cmdControls = `<button class="btn gold" id="btnRevealOpening0" style="margin-top:8px;width:100%;padding:9px;font-size:13.5px;">${I18N.m3_btn_rev0}</button>`;
+    } else if (!state.gameOver && activeIdx !== -1) {
+      const curBoard = state.boards[activeIdx];
+      const baseBoard = state.draftBaseBoards[activeIdx];
+      const stuck = !hasAnyValidCommandM3(baseBoard);
+      const curCmd = state.commands[activeIdx];
+      const curW = activeIdx === 0 ? wW : wH;
+      const hasAnyMove = curCmd.movedLeader || curCmd.movedFrame;
+      const canLock = hasAnyMove && curW.isCompleteWorld;
+      cmdControls = `
+        <div style="margin-top:6px;padding:7px;background:#111827;border-radius:6px;font-size:12px;">
+          <div><b>${I18N.m3_lbl_leader}</b> ${curCmd.leaderText || I18N.m3_leader_none}</div>
+          <div style="margin-top:2px;"><b>${I18N.m3_lbl_frame}</b> ${curCmd.frameText || fmt(I18N.m3_frame_stays, { r: curBoard.frame.r, c: curBoard.frame.c })}</div>
+          <div style="display:flex;gap:6px;margin-top:7px;">
+            <button class="btn" id="btnResetDraft">${I18N.m3_btn_reset_draft}</button>
+            <button class="btn" id="btnSelectFrameM3" ${curCmd.movedFrame ? "disabled" : ""}>${I18N.m3_btn_sel_frame}</button>
+            <button class="btn green" id="btnLockCmd" ${canLock ? "" : "disabled"} style="flex:1;">${I18N.m3_btn_lock_cmd}</button>
+          </div>
+          ${stuck ? `<button class="btn sandbox-on" id="btnStuckM3" style="margin-top:6px;width:100%;">${I18N.m3_btn_stuck}</button>` : ""}
+          ${!curW.isCompleteWorld ? `<div style="color:#fca5a5;margin-top:5px;">${fmt(I18N.m3_warn_invalid, { dist: curW.rowDist })}</div>` : ""}
+        </div>`;
+    } else if (!state.gameOver && state.subPhase === "READY_REVEAL") {
+      cmdControls = `<button class="btn gold" id="btnRevealM3" style="margin-top:8px;width:100%;padding:9px;font-size:13.5px;">${I18N.m3_btn_reveal}</button>`;
+    }
+
+    const f0Txt = state.boards[0].frame ? `R${state.boards[0].frame.r}:C${state.boards[0].frame.c}` : "—";
+    const f1Txt = state.boards[1].frame ? `R${state.boards[1].frame.r}:C${state.boards[1].frame.c}` : "—";
+    html += `<div class="card">
+      <div class="card-hdr"><span>${fmt(I18N.m3_hdr_seals, { cnt: sealCount })}</span><span>${goldPiece && goldPiece.redRing ? I18N.m3_gold_sealed : I18N.m3_gold_free}</span></div>
+      <div class="world-grid">
+        ${buildWorldCardHTML(fmt(I18N.m3_card_w, { f: f0Txt }), wW, "", (activeIdx === 0 || setupIdx === 0), true)}
+        ${buildWorldCardHTML(fmt(I18N.m3_card_h, { f: f1Txt }), wH, "", (activeIdx === 1 || setupIdx === 1), true)}
+      </div>
+      ${cmdControls}
+    </div>`;
+  }
+
+  if (state.mode === 4) {
+    const wC = evaluateWorld(state.pieces, state.frames.CIRCLE, "CIRCLE");
+    const wS = evaluateWorld(state.pieces, state.frames.SQUARE, "SQUARE");
+    const preGameSetup = (state.round === 1 && state.turnOwner === "CIRCLE" && ui.histories[4].length === 0)
+      ? `<div class="card">
+          <div class="card-hdr"><span>${I18N.m4_hdr_bronze_setup}</span></div>
+          <div style="font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span>${SHAPE_META.CIRCLE.name} (R7): <select id="selCBronze" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:4px;padding:2px 4px;">
+              ${[1,2,3,5,6,7].map(c => `<option value="${c}" ${state.cBronzeCol === c ? "selected" : ""}>R7:C${c}</option>`).join("")}
+            </select></span>
+            <span>${SHAPE_META.SQUARE.name} (R1): <select id="selSBronze" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:4px;padding:2px 4px;">
+              ${[1,2,3,5,6,7].map(c => `<option value="${c}" ${state.sBronzeCol === c ? "selected" : ""}>R1:C${c}</option>`).join("")}
+            </select></span>
+          </div>
+        </div>`
+      : "";
+
+    html += preGameSetup;
+    html += `<div class="card">
+      <div class="card-hdr">
+        <span>${fmt(I18N.m4_hdr_cycle, { step: state.korkigyo })}</span>
+        <span>${fmt(I18N.m4_hdr_rep, { rep: state.currentRepCount })}</span>
+      </div>
+      <div class="world-grid">
+        ${buildWorldCardHTML(fmt(I18N.m4_card_c, { r: state.frames.CIRCLE.r, c: state.frames.CIRCLE.c }), wC, fmt(I18N.m4_sidelined, { n: state.sidelined.CIRCLE }), state.turnOwner === "CIRCLE", true)}
+        ${buildWorldCardHTML(fmt(I18N.m4_card_s, { r: state.frames.SQUARE.r, c: state.frames.SQUARE.c }), wS, fmt(I18N.m4_sidelined, { n: state.sidelined.SQUARE }), state.turnOwner === "SQUARE", true)}
+      </div>
+    </div>`;
+  }
+
+  if (ui.sandbox) {
+    let sbTools = `<div style="font-size:12px;color:#cbd5e1;">${I18N.sb_help}</div>`;
+    if (ui.selectedUnit && ui.selectedUnit.kind === "PIECE" && (state.mode === 3 || state.mode === 4)) {
+      sbTools += `<button class="btn" id="btnToggleRedSandbox" style="margin-top:6px;">${I18N.sb_btn_red}</button>`;
+    }
+    html += `<div class="card"><div class="card-hdr"><span>${I18N.sb_hdr}</span></div>${sbTools}</div>`;
+  } else if (!state.gameOver && !state.pendingRelocation) {
+    let quickFrameBtn = "";
+    if (state.mode === 2 || state.mode === 4) {
+      const fPos = state.frames[state.turnOwner];
+      const isFSel = ui.selectedUnit && ui.selectedUnit.kind === "FRAME" && ui.selectedUnit.owner === state.turnOwner;
+      quickFrameBtn = `<button class="btn ${isFSel ? 'toggle-on' : ''}" id="btnQuickSelectFrame">
+        ${fmt(I18N.btn_quick_frame, { r: fPos.r, c: fPos.c })}
+      </button>`;
+    }
+
+    let skipBtn = "";
+    if (state.mode === 1 || state.mode === 2 || state.mode === 4) {
+      const allM = getAllLegalMovesForActivePlayer(state);
+      if (allM.length === 0) {
+        skipBtn = `<button class="btn warn" id="btnForcedSkip" style="width:100%;margin-top:6px;">${I18N.btn_forced_skip}</button>`;
+      }
+    }
+
+    const selMoves = ui.selectedUnit ? getLegalMovesForUnit(state, ui.selectedUnit) : [];
+    const pills = selMoves.map((m, idx) => {
+      const rCls = m.rail === "YELLOW" ? "yellow-rail" : (m.rail === "PURPLE" ? "purple-rail" : "");
+      const cCls = (m.tag === "HEART_TOUCH" || m.tag === "ECLIPSE" || m.tag === "DAWN_SWAP") ? "capture" : "";
+      const tagBadge = m.tag === "HEART_TOUCH" ? I18N.tag_heart : m.tag === "ECLIPSE" ? I18N.tag_eclipse : m.tag === "DAWN_SWAP" ? I18N.tag_dawn : m.tag === "SWAP" ? " ⇄" : m.tag === "SLIDE" ? " △" : "";
+      return `<button class="move-pill ${rCls} ${cCls}" data-move-idx="${idx}">
+        ${m.steps} ${m.dirLabel} → R${m.toR}:C${m.toC}${tagBadge}
+      </button>`;
+    }).join("");
+
+    html += `<div class="card">
+      <div class="card-hdr">
+        <span>${fmt(I18N.hdr_legal_moves, { cnt: ui.selectedUnit ? `(${selMoves.length})` : "" })}</span>
+        ${quickFrameBtn}
+      </div>
+      ${selMoves.length > 0
+        ? `<div class="moves-list">${pills}</div>`
+        : `<div style="font-size:12px;color:#94a3b8;">${ui.selectedUnit ? I18N.no_moves_from_cell : I18N.select_unit_hint}</div>`}
+      ${skipBtn}
+    </div>`;
+  }
+
+  html += `<div class="card" style="flex:1 1 auto;">
+    <div class="card-hdr"><span>${I18N.hdr_log}</span></div>
+    <div class="log-box">
+      ${state.log.slice(0, 30).map(l => `<div class="log-entry">${l}</div>`).join("")}
+    </div>
+  </div>`;
+
+  return html;
+}
+
+/* ============================================================================
+ * 7. BOARD CLICK & INTERACTION HANDLERS
+ * ========================================================================== */
+function handleBoardCellClick(boardIdx, r, c) {
+  const state = ui.states[ui.activeMode];
+
+  if (ui.sandbox) {
+    const pieces = (state.mode === 3) ? state.boards[boardIdx].pieces : state.pieces;
+    const frames = (state.mode === 3)
+      ? { [state.boards[boardIdx].owner]: state.boards[boardIdx].frame }
+      : state.frames;
+
+    if (!ui.selectedUnit || ui.selectedUnit.boardIdx !== boardIdx) {
+      const pHere = pieces.find(p => p.r === r && p.c === c);
+      const fEntry = Object.entries(frames).find(([, fp]) => fp && fp.r === r && fp.c === c);
+      if (pHere) ui.selectedUnit = { boardIdx, kind: "PIECE", id: pHere.id };
+      else if (fEntry) ui.selectedUnit = { boardIdx, kind: "FRAME", owner: fEntry[0] };
+      renderAll();
+      return;
+    }
+
+    const fEntryHere = Object.entries(frames).find(([, fp]) => fp && fp.r === r && fp.c === c);
+    if (ui.selectedUnit.kind === "PIECE") {
+      const selP = pieces.find(p => p.id === ui.selectedUnit.id);
+      if (selP && selP.r === r && selP.c === c) {
+        ui.selectedUnit = fEntryHere ? { boardIdx, kind: "FRAME", owner: fEntryHere[0] } : null;
+        renderAll();
+        return;
+      }
+      pushHistory();
+      const otherP = pieces.find(p => p.r === r && p.c === c);
+      if (otherP) { otherP.r = selP.r; otherP.c = selP.c; }
+      selP.r = r; selP.c = c;
+      ui.selectedUnit = null;
+      renderAll();
+      return;
+    } else {
+      const ow = ui.selectedUnit.owner;
+      const curF = frames[ow];
+      if (curF.r === r && curF.c === c) {
+        ui.selectedUnit = null;
+        renderAll();
+        return;
+      }
+      pushHistory();
+      if (state.mode === 3) state.boards[boardIdx].frame = { r, c };
+      else state.frames[ow] = { r, c };
+      ui.selectedUnit = null;
+      renderAll();
+      return;
+    }
+  }
+
+  if (state.gameOver) return;
+
+  if (state.mode === 3 && (state.subPhase === "SETUP_WANDERER" || state.subPhase === "SETUP_HUNTER")) {
+    const reqIdx = state.subPhase === "SETUP_WANDERER" ? 0 : 1;
+    if (boardIdx !== reqIdx) return;
+    const b = state.boards[reqIdx];
+    const usedR = new Set(b.pieces.map(p => p.r));
+    const usedC = new Set(b.pieces.map(p => p.c));
+    if (b.pieces.length < 7) {
+      if (usedR.has(r) || usedC.has(c)) return;
+      pushHistory();
+      const metal = b.pieces.length === 0 ? "GOLD" : (b.pieces.length === 1 ? "BRONZE" : "SILVER");
+      const pid = (reqIdx * 100) + b.pieces.length + 1;
+      b.pieces.push({ id: pid, owner: b.owner, shape: b.owner, metal, r, c, redRing: false });
+      renderAll();
+      return;
+    } else if (!b.frame) {
+      if (r === 4 && c === 4) return;
+      const g = b.pieces.find(p => p.metal === "GOLD");
+      const br = b.pieces.find(p => p.metal === "BRONZE");
+      const dist = rowDistNorthToSouth(g.r, br.r);
+      if (!GRID[`${r},${c}`].vals.includes(dist)) return;
+      pushHistory();
+      b.frame = { r, c };
+      renderAll();
+      return;
+    }
+    return;
+  }
+
+  // Mode 4 v1.8.2 Dawn Swap Initiator-Directed Relocation click (no extra pushHistory -> single atomic Undo!)
+  if (state.mode === 4 && state.pendingRelocation) {
+    if (completeDawnSwapRelocation(state, r, c)) {
+      renderAll();
+    }
+    return;
+  }
+
+  if (ui.selectedUnit && ui.selectedUnit.boardIdx === boardIdx) {
+    const legal = getLegalMovesForUnit(state, ui.selectedUnit);
+    const matching = legal.filter(m => m.toR === r && m.toC === c);
+
+    const pieces = (state.mode === 3) ? state.boards[boardIdx].pieces : state.pieces;
+    const activeOwner = (state.mode === 3)
+      ? (state.subPhase === "PLAN_WANDERER" ? "CIRCLE" : "SQUARE")
+      : state.turnOwner;
+    const ownFrame = (state.mode === 3) ? state.boards[boardIdx].frame : state.frames[activeOwner];
+    const ownPieceHere = pieces.find(p => p.owner === activeOwner && p.r === r && p.c === c);
+
+    if (matching.length > 0 && !(ownPieceHere && ownFrame && ownFrame.r === r && ownFrame.c === c && matching[0].fromR === r && matching[0].fromC === c)) {
+      matching.sort((a, b) => a.steps - b.steps);
+      executeMove(matching[0]);
+      return;
+    }
+  }
+
+  const activeOwner = (state.mode === 3)
+    ? (state.subPhase === "PLAN_WANDERER" ? "CIRCLE" : (state.subPhase === "PLAN_HUNTER" ? "SQUARE" : null))
+    : state.turnOwner;
+  if (!activeOwner) return;
+  if (state.mode === 3 && ((state.subPhase === "PLAN_WANDERER" && boardIdx !== 0) || (state.subPhase === "PLAN_HUNTER" && boardIdx !== 1))) {
+    return;
+  }
+
+  const pieces = (state.mode === 3) ? state.boards[boardIdx].pieces : state.pieces;
+  const ownFrame = (state.mode === 3) ? state.boards[boardIdx].frame : (state.frames ? state.frames[activeOwner] : null);
+  const pHere = pieces.find(p => p.owner === activeOwner && p.r === r && p.c === c);
+  const fHere = ownFrame && ownFrame.r === r && ownFrame.c === c;
+
+  if (pHere && fHere) {
+    if (ui.selectedUnit && ui.selectedUnit.kind === "PIECE" && ui.selectedUnit.id === pHere.id) {
+      ui.selectedUnit = { boardIdx, kind: "FRAME", owner: activeOwner };
+    } else {
+      ui.selectedUnit = { boardIdx, kind: "PIECE", id: pHere.id };
+    }
+  } else if (pHere) {
+    ui.selectedUnit = { boardIdx, kind: "PIECE", id: pHere.id };
+  } else if (fHere) {
+    ui.selectedUnit = { boardIdx, kind: "FRAME", owner: activeOwner };
+  } else {
+    ui.selectedUnit = null;
+  }
+  ui.hoveredMove = null;
+  renderAll();
+}
+
+function bindDynamicEvents() {
+  const state = ui.states[ui.activeMode];
+  const legalMoves = (!ui.sandbox && ui.selectedUnit) ? getLegalMovesForUnit(state, ui.selectedUnit) : [];
+  document.querySelectorAll(".clickable-cell").forEach(rect => {
+    const bIdx = Number(rect.dataset.board);
+    const r = Number(rect.dataset.r);
+    const c = Number(rect.dataset.c);
+    rect.addEventListener("click", () => handleBoardCellClick(bIdx, r, c));
+    rect.addEventListener("mouseenter", () => {
+      if (!ui.selectedUnit || ui.sandbox) return;
+      const matches = legalMoves.filter(x => x.unit.boardIdx === bIdx && x.toR === r && x.toC === c);
+      matches.sort((a, b) => a.steps - b.steps);
+      setHoveredMove(matches[0] || null);
+    });
+    rect.addEventListener("mouseleave", () => {
+      if (!ui.selectedUnit || ui.sandbox) return;
+      setHoveredMove(null);
+    });
+  });
+
+  document.querySelectorAll(".move-pill").forEach(btn => {
+    const idx = Number(btn.dataset.moveIdx);
+    btn.addEventListener("mouseenter", () => setHoveredMove(legalMoves[idx] || null));
+    btn.addEventListener("mouseleave", () => setHoveredMove(null));
+    btn.addEventListener("click", () => {
+      if (legalMoves[idx]) executeMove(legalMoves[idx]);
+    });
+  });
+
+  const qf = document.getElementById("btnQuickSelectFrame");
+  if (qf) {
+    qf.addEventListener("click", () => {
+      ui.selectedUnit = { boardIdx: 0, kind: "FRAME", owner: state.turnOwner };
+      ui.hoveredMove = null;
+      renderAll();
+    });
+  }
+
+  const fs = document.getElementById("btnForcedSkip");
+  if (fs) {
+    fs.addEventListener("click", () => {
+      pushHistory();
+      state.consecutiveSkips = (state.consecutiveSkips || 0) + 1;
+      state.log.unshift(fmt(I18N.log_forced_skip, { round: state.round, name: SHAPE_META[state.turnOwner].name }));
+      if (state.mode === 1) {
+        if (state.consecutiveSkips >= 2) {
+          const wC = evaluateWorld(state.pieces, null, "CIRCLE");
+          const wS = evaluateWorld(state.pieces, null, "SQUARE");
+          state.gameOver = true;
+          state.winnerText = fmt(I18N.m1_double_stuck, {
+            winner: (wC.rowCount + wC.colCount >= wS.rowCount + wS.colCount) ? I18N.m1_double_c_or_shared : I18N.m1_double_s
+          });
+        } else if (state.turnOwner === "CIRCLE") {
+          state.turnOwner = "SQUARE";
+        } else {
+          state.round++;
+          state.turnOwner = "CIRCLE";
+        }
+      } else if (state.mode === 2) {
+        const idx = state.turnOrder.indexOf(state.turnOwner);
+        if (idx === state.turnOrder.length - 1) { state.round++; state.turnOwner = state.turnOrder[0]; }
+        else state.turnOwner = state.turnOrder[idx + 1];
+      } else if (state.mode === 4) {
+        if (state.consecutiveSkips >= 2) {
+          resolveMode4EndOf32(state, I18N.m4_double_stuck_reason);
+        } else {
+          finishMode4HalfTurn(state, state.turnOwner, null);
+        }
+      }
+      renderAll();
+    });
+  }
+
+  document.querySelectorAll("[data-preset1]").forEach(b => {
+    b.addEventListener("click", () => {
+      ui.histories[1] = [];
+      ui.states[1] = createMode1State(b.dataset.preset1);
+      ui.selectedUnit = null;
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll("[data-preset2]").forEach(b => {
+    b.addEventListener("click", () => {
+      ui.histories[2] = [];
+      ui.states[2] = createMode2State(b.dataset.preset2);
+      ui.selectedUnit = null;
+      renderAll();
+    });
+  });
+
+  const btnRest = document.getElementById("btnRestTeammate");
+  if (btnRest) {
+    btnRest.addEventListener("click", () => {
+      pushHistory();
+      state.log.unshift(fmt(I18N.m2_rest_log, { round: state.round, name: SHAPE_META[state.turnOwner].name }));
+      const idx = state.turnOrder.indexOf(state.turnOwner);
+      if (idx === state.turnOrder.length - 1) { state.round++; state.turnOwner = state.turnOrder[0]; }
+      else state.turnOwner = state.turnOrder[idx + 1];
+      ui.selectedUnit = null;
+      renderAll();
+    });
+  }
+
+  document.querySelectorAll("[data-preset3]").forEach(b => {
+    b.addEventListener("click", () => {
+      ui.histories[3] = [];
+      ui.states[3] = createMode3State(b.dataset.preset3);
+      ui.selectedUnit = null;
+      renderAll();
+    });
+  });
+
+  const btnSec = document.getElementById("btnToggleSecret");
+  if (btnSec) {
+    btnSec.addEventListener("click", () => {
+      state.hideCommands = !state.hideCommands;
+      renderAll();
+    });
+  }
+
+  const btnClear0 = document.getElementById("btnClearSetup0");
+  if (btnClear0) {
+    btnClear0.addEventListener("click", () => {
+      pushHistory();
+      const idx = state.subPhase === "SETUP_WANDERER" ? 0 : 1;
+      state.boards[idx].pieces = [];
+      state.boards[idx].frame = null;
+      renderAll();
+    });
+  }
+
+  const btnLock0 = document.getElementById("btnLockSetup0");
+  if (btnLock0) {
+    btnLock0.addEventListener("click", () => {
+      pushHistory();
+      state.subPhase = (state.subPhase === "SETUP_WANDERER") ? "SETUP_HUNTER" : "READY_OPENING";
+      renderAll();
+    });
+  }
+
+  const btnRev0 = document.getElementById("btnRevealOpening0");
+  if (btnRev0) {
+    btnRev0.addEventListener("click", () => {
+      pushHistory();
+      const { openedSeals, unsealed0 } = applyMode3OpeningSeals(
+        state.boards[0].pieces, state.boards[0].frame, state.boards[1].pieces
+      );
+      state.round = 1;
+      state.subPhase = "PLAN_WANDERER";
+      state.draftBaseBoards = deepClone(state.boards);
+      state.log.unshift(fmt(I18N.m3_log_rev0, {
+        seals: openedSeals.length ? fmt(I18N.m3_rev0_seals, { cells: openedSeals.join(", ") }) : I18N.m3_rev0_none,
+        unsealed: unsealed0
+      }));
+      const totalSealed = state.boards[0].pieces.filter(p => p.redRing).length;
+      if (totalSealed === 7) {
+        state.gameOver = true;
+        state.winnerText = I18N.m3_win_0_all7;
+      }
+      renderAll();
+    });
+  }
+
+  const btnRD = document.getElementById("btnResetDraft");
+  if (btnRD) {
+    btnRD.addEventListener("click", () => {
+      const idx = state.subPhase === "PLAN_WANDERER" ? 0 : 1;
+      state.boards[idx] = deepClone(state.draftBaseBoards[idx]);
+      state.commands[idx] = { leaderText: "", frameText: "", movedLeader: false, movedFrame: false };
+      ui.selectedUnit = null;
+      renderAll();
+    });
+  }
+
+  const btnSF3 = document.getElementById("btnSelectFrameM3");
+  if (btnSF3) {
+    btnSF3.addEventListener("click", () => {
+      const idx = state.subPhase === "PLAN_WANDERER" ? 0 : 1;
+      ui.selectedUnit = { boardIdx: idx, kind: "FRAME", owner: state.boards[idx].owner };
+      renderAll();
+    });
+  }
+
+  const btnStuck3 = document.getElementById("btnStuckM3");
+  if (btnStuck3) {
+    btnStuck3.addEventListener("click", () => {
+      pushHistory();
+      const wandererStuck = !hasAnyValidCommandM3(state.draftBaseBoards[0]);
+      const hunterStuck = !hasAnyValidCommandM3(state.draftBaseBoards[1]);
+      state.gameOver = true;
+      state.winnerText = (wandererStuck && hunterStuck) ? I18N.m3_stuck_both : (wandererStuck ? I18N.m3_stuck_w : I18N.m3_stuck_h);
+      state.log.unshift(state.winnerText);
+      renderAll();
+    });
+  }
+
+  const btnLock = document.getElementById("btnLockCmd");
+  if (btnLock) {
+    btnLock.addEventListener("click", () => {
+      pushHistory();
+      ui.selectedUnit = null;
+      state.subPhase = (state.subPhase === "PLAN_WANDERER") ? "PLAN_HUNTER" : "READY_REVEAL";
+      renderAll();
+    });
+  }
+
+  const btnRev = document.getElementById("btnRevealM3");
+  if (btnRev) {
+    btnRev.addEventListener("click", () => {
+      pushHistory();
+      const bW = state.boards[0];
+      const bH = state.boards[1];
+      const cW = state.commands[0];
+      const cH = state.commands[1];
+
+      const newSeals = [];
+      bW.pieces.forEach(wp => {
+        if (wp.redRing) return;
+        const hp = bH.pieces.find(x => x.r === wp.r && x.c === wp.c && x.metal === wp.metal && !x.redRing);
+        if (hp) {
+          wp.redRing = true;
+          hp.redRing = true;
+          newSeals.push(`R${wp.r}:C${wp.c} (${I18N.metals[wp.metal]})`);
+        }
+      });
+
+      let unsealedTxt = "";
+      const wUnderFrame = bW.pieces.find(p => p.r === bW.frame.r && p.c === bW.frame.c && p.redRing);
+      if (wUnderFrame) {
+        wUnderFrame.redRing = false;
+        const hSameCell = bH.pieces.find(p => p.r === bW.frame.r && p.c === bW.frame.c && p.redRing);
+        if (hSameCell) hSameCell.redRing = false;
+        unsealedTxt = fmt(I18N.m3_unsealed_turn, { r: bW.frame.r, c: bW.frame.c });
+      }
+
+      state.log.unshift(fmt(I18N.m3_log_reveal, {
+        round: state.round,
+        wL: cW.leaderText || "—",
+        wF: cW.frameText || I18N.m3_frame_stayed_short,
+        hL: cH.leaderText || "—",
+        hF: cH.frameText || I18N.m3_frame_stayed_short,
+        seals: newSeals.length ? fmt(I18N.m3_new_seals, { list: newSeals.join(", ") }) : I18N.m3_no_new_seals,
+        unsealed: unsealedTxt
+      }));
+
+      const totalSealed = bW.pieces.filter(p => p.redRing).length;
+      const wGold = bW.pieces.find(p => p.metal === "GOLD");
+      if (totalSealed === 7) {
+        state.gameOver = true;
+        state.winnerText = fmt(I18N.m3_win_all7, { round: state.round });
+      } else if (state.round >= 9) {
+        state.gameOver = true;
+        state.winnerText = (wGold && wGold.redRing) ? I18N.m3_win_r9_h : I18N.m3_win_r9_w;
+      } else {
+        state.round++;
+        state.subPhase = "PLAN_WANDERER";
+        state.commands = {
+          0: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false },
+          1: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false }
+        };
+        state.draftBaseBoards = deepClone(state.boards);
+      }
+      renderAll();
+    });
+  }
+
+  const selCB = document.getElementById("selCBronze");
+  const selSB = document.getElementById("selSBronze");
+  if (selCB && selSB) {
+    const updateSetup = () => {
+      ui.states[4] = createMode4State(Number(selCB.value), Number(selSB.value));
+      renderAll();
+    };
+    selCB.addEventListener("change", updateSetup);
+    selSB.addEventListener("change", updateSetup);
+  }
+
+  const btnRedSb = document.getElementById("btnToggleRedSandbox");
+  if (btnRedSb) {
+    btnRedSb.addEventListener("click", () => {
+      if (!ui.selectedUnit || ui.selectedUnit.kind !== "PIECE") return;
+      pushHistory();
+      const pieces = (state.mode === 3) ? state.boards[ui.selectedUnit.boardIdx].pieces : state.pieces;
+      const p = pieces.find(x => x.id === ui.selectedUnit.id);
+      if (p) {
+        p.redRing = !p.redRing;
+        if (state.mode === 4) p.redRingShape = p.redRing ? (p.owner === "CIRCLE" ? "SQUARE" : "CIRCLE") : null;
+      }
+      renderAll();
+    });
+  }
+}
+
+function setHoveredMove(moveObj) {
+  ui.hoveredMove = moveObj;
+  [0, 1].forEach(bIdx => {
+    const hLayer = document.getElementById(`hoverLayer-${bIdx}`);
+    const lastLayer = document.getElementById(`lastArrowLayer-${bIdx}`);
+    if (!hLayer) return;
+    if (moveObj && moveObj.unit.boardIdx === bIdx) {
+      const col = moveObj.rail === "YELLOW" ? "#facc15" : (moveObj.rail === "PURPLE" ? "#e879f9" : "#34d399");
+      hLayer.innerHTML = renderPolylineSVG(moveObj.pts, col, true);
+      if (lastLayer) lastLayer.style.display = "none";
+    } else {
+      hLayer.innerHTML = "";
+      if (lastLayer) lastLayer.style.display = "";
+    }
+  });
+}
+
+/* ============================================================================
+ * 8. TOP TOOLBAR & BOOTSTRAP (+ HEADLESS PARITY EXPORT HOOK)
+ * ========================================================================== */
+ui.states[1] = createMode1State("standard");
+ui.states[2] = createMode2State("2set");
+ui.states[3] = createMode3State("default0");
+ui.states[4] = createMode4State(1, 7);
+
+if (typeof document !== "undefined") {
+  document.querySelectorAll(".mode-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      ui.activeMode = Number(btn.dataset.mode);
+      ui.selectedUnit = null;
+      ui.hoveredMove = null;
+      renderAll();
+    });
+  });
+
+  document.getElementById("btnCoords").addEventListener("click", () => {
+    ui.showCoords = !ui.showCoords;
+    renderAll();
+  });
+
+  document.getElementById("btnDigits").addEventListener("click", () => {
+    ui.showDigits = !ui.showDigits;
+    renderAll();
+  });
+
+  document.getElementById("btnSandbox").addEventListener("click", () => {
+    const wasSandbox = ui.sandbox;
+    ui.sandbox = !ui.sandbox;
+    if (wasSandbox && !ui.sandbox && ui.activeMode === 3) {
+      ui.states[3].draftBaseBoards = deepClone(ui.states[3].boards);
+      ui.states[3].commands = {
+        0: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false },
+        1: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false }
+      };
+    }
+    ui.selectedUnit = null;
+    ui.hoveredMove = null;
+    renderAll();
+  });
+
+  document.getElementById("btnUndo").addEventListener("click", () => {
+    const m = ui.activeMode;
+    if (ui.histories[m].length > 0) {
+      ui.states[m] = ui.histories[m].pop();
+      ui.selectedUnit = null;
+      ui.hoveredMove = null;
+      renderAll();
+    }
+  });
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    const m = ui.activeMode;
+    ui.histories[m] = [];
+    if (m === 1) ui.states[1] = createMode1State(ui.states[1].preset);
+    if (m === 2) ui.states[2] = createMode2State(ui.states[2].preset);
+    if (m === 3) ui.states[3] = createMode3State(ui.states[3].preset);
+    if (m === 4) ui.states[4] = createMode4State(ui.states[4].cBronzeCol, ui.states[4].sBronzeCol);
+    ui.selectedUnit = null;
+    ui.hoveredMove = null;
+    renderAll();
+  });
+
+  renderAll();
+}
+
+if (typeof globalThis !== "undefined") {
+  globalThis.__NinthStepEngineV182 = Object.freeze({
+    ENGINE_VERSION, GRID, DIAG_DIRS, ui,
+    computeBilliardPolyline, rowDistNorthToSouth, evaluateWorld,
+    isShieldedInMode4, getRelocationCellsMode4, checkDawnSwapPreconditions,
+    computeBujocskaHash, createMode1State, createMode2State, createMode3State, createMode4State,
+    getLegalMovesForUnit, getAllLegalMovesForActivePlayer, hasAnyValidCommandM3,
+    executeMove, completeDawnSwapRelocation, finishMode4HalfTurn, applyMode3OpeningSeals, deepClone
+  });
+}
+</script>
+</body>
+</html>

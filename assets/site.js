@@ -22,7 +22,7 @@
     document.querySelectorAll("[data-en][data-hu]").forEach(element => {
       element.textContent = element.getAttribute(`data-${language}`);
     });
-    for (const attribute of ["alt", "title", "aria-label", "content"]) {
+    for (const attribute of ["alt", "title", "aria-label", "content", "src"]) {
       document.querySelectorAll(`[data-${attribute}-en][data-${attribute}-hu]`).forEach(element => {
         element.setAttribute(attribute, element.getAttribute(`data-${attribute}-${language}`));
       });
