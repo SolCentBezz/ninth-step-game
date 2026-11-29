@@ -6,7 +6,7 @@
 
 A bilingual, standalone invitation to a physical board game, shared Word-Creation and the **My Circles** painting universe.
 
-**This is a P1-A.2 local release snapshot. It is not a published release and does not authorize P1-B, P1-C or P2 deployment.**
+**This is a P1-A.3 local release snapshot. It is not a published release and does not authorize P1-B, P1-C or P2 deployment.**
 
 - [Home](./index.html)
 - [My Circles](./circles/index.html): seven distinct paintings from IDs 1–49; the origin card and shared back are not drawn.
@@ -30,11 +30,13 @@ The Q9 artistic thought experiment was originally sparked by abstract practices 
 
 P1-A.2 uses approved authentic studio crops, an uncropped 4:3 hero presentation and language-matched Word-Creation tablos. The physical edition is an active prototype with hand-painted master boards and a v1.8.2 print-and-play test edition. No sales, pre-orders, registration, contact forms or application-level tracking run on the site; infrastructure-level hosting logs are described in Legal & Privacy. Official publisher, distributor and patronage contact opens only at public launch (P2).
 
+P1-A.3 aligns full-width homepage explanatory paragraph width with the section grid and adds a static bilingual 7×7 board-to-card reading guide with an inline SVG diagram on `/circles/`.
+
 ## Magyar
 
 Kétnyelvű, önálló meghívás egy fizikai táblajátékhoz, közös **Szó-Teremtéshez** és a **Köreim** festmény-univerzumhoz.
 
-**Ez P1-A.2 lokális release-pillanatkép. Nem publikált kiadás, és nem engedélyez P1-B, P1-C vagy P2 közzétételt.**
+**Ez P1-A.3 lokális release-pillanatkép. Nem publikált kiadás, és nem engedélyez P1-B, P1-C vagy P2 közzétételt.**
 
 - [Főkapu](./index.html?lang=hu)
 - [Köreim](./circles/index.html?lang=hu): hét különböző kép az 1–49 húzópakliból; az eredetkártya és a közös hátlap nem húzható.
@@ -57,3 +59,5 @@ A főoldal lokális P1-A didaktikai és kétnyelvű finomításokat tartalmaz: g
 A Q9 művészi gondolatkísérletet eredetileg az Időjáték nevű független kreatív közösségben megismert absztrakt gyakorlatok inspirálták. Maga a társasjáték alapkoncepciója, táblageometriája, kézzel festett táblái, a Köreim negyvenkilenc számozott festménye és közös hátlap-festménye az emberi alkotó önálló művészi munkája. A korábbi Ember–AI műhelymunka-forrásjelölés változatlan marad.
 
 A P1-A.2 jóváhagyott autentikus műtermi cropokat, csonkítatlan 4:3 Hero-megjelenítést és nyelvazonos Szó-Teremtés tablókat használ. A fizikai kiadás kézzel festett mesterpéldányokkal és nyomtatott v1.8.2 tesztkiadással működő prototípus. Nem fut értékesítés, előrendelés, regisztráció, kapcsolatfelvételi űrlap vagy alkalmazásszintű követés; a tárhelyszolgáltatói alapnaplózást a Jogi tájékoztató rögzíti. A kiadói, terjesztői és mecénási kapcsolat hivatalos csatornája csak a nyilvános indulással (P2) nyílik meg.
+
+A P1-A.3 a teljes szélességű főoldali kifejtő bekezdések sorszélességét a szekciórács széléhez igazítja, és a `/circles/` oldalon statikus kétnyelvű 7×7-es mezőszám-kiolvasási útmutatóval és beágyazott SVG segédábrával egészíti ki a saját 7-csillagos állás bevitelét.
