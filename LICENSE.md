@@ -2,8 +2,6 @@
 
 © Q9 Project (SolCentBezz) — All Rights Reserved / Minden jog fenntartva.
 
-**P0 local-preparation draft. Public publication is not authorized by this snapshot.**
-
 ## English
 
 This notice covers the site's artwork, board graphics, film, publications, text and application materials, subject to applicable law and any expressly identified third-party rights.
@@ -52,6 +50,4 @@ A site-szintű gépi jogfenntartás a `/.well-known/tdmrep.json` állományban s
 
 Public identity / Nyilvános identitás: **Q9 Project (SolCentBezz)**.
 
-Draft contact / P2 előtt véglegesítendő kapcsolati cím: **info@kilencediklepcso.hu**.
-
-Legal wording, operator disclosure and contact activation require P2 review. / A jogi szöveg, az üzemeltetői tájékoztatás és a kapcsolati cím aktiválása P2 ellenőrzést igényel.
+Official contact / Hivatalos kapcsolat: **[info@kilencediklepcso.hu](mailto:info@kilencediklepcso.hu)**.
