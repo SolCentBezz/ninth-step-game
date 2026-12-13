@@ -11,7 +11,7 @@
         "en": "Circle Zero",
         "hu": "Nulladik kör"
       },
-      "width": 1310
+      "width": 1187
     },
     {
       "full": "cards/full/circle-01.webp",
@@ -23,7 +23,7 @@
         "en": "Clear circle",
         "hu": "Tiszta kör"
       },
-      "width": 1386
+      "width": 1400
     },
     {
       "full": "cards/full/circle-02.webp",
@@ -35,7 +35,7 @@
         "en": "Uncertain circle",
         "hu": "Bizonytalan kör"
       },
-      "width": 1376
+      "width": 1400
     },
     {
       "full": "cards/full/circle-03.webp",
@@ -47,7 +47,7 @@
         "en": "Lively circle",
         "hu": "Lendületes kör"
       },
-      "width": 1386
+      "width": 1400
     },
     {
       "full": "cards/full/circle-04.webp",
@@ -59,7 +59,7 @@
         "en": "Happy circle",
         "hu": "Vidám kör"
       },
-      "width": 1398
+      "width": 1400
     },
     {
       "full": "cards/full/circle-05.webp",
@@ -71,7 +71,7 @@
         "en": "Anxious circle",
         "hu": "Szorongó kör"
       },
-      "width": 1385
+      "width": 1400
     },
     {
       "full": "cards/full/circle-06.webp",
@@ -83,7 +83,7 @@
         "en": "Meditative circle",
         "hu": "Meditatív kör"
       },
-      "width": 1373
+      "width": 1400
     },
     {
       "full": "cards/full/circle-07.webp",
@@ -95,7 +95,7 @@
         "en": "Disturbed circle",
         "hu": "Zavarodott kör"
       },
-      "width": 1391
+      "width": 1400
     },
     {
       "full": "cards/full/circle-08.webp",
@@ -107,7 +107,7 @@
         "en": "Unworldly circle",
         "hu": "Átszellemült kör"
       },
-      "width": 1389
+      "width": 1400
     },
     {
       "full": "cards/full/circle-09.webp",
@@ -123,7 +123,7 @@
     },
     {
       "full": "cards/full/circle-10.webp",
-      "height": 1398,
+      "height": 1400,
       "id": 10,
       "role": "draw",
       "thumb": "cards/thumb/circle-10-thumb.webp",
@@ -135,7 +135,7 @@
     },
     {
       "full": "cards/full/circle-11.webp",
-      "height": 1398,
+      "height": 1400,
       "id": 11,
       "role": "draw",
       "thumb": "cards/thumb/circle-11-thumb.webp",
@@ -147,7 +147,7 @@
     },
     {
       "full": "cards/full/circle-12.webp",
-      "height": 1395,
+      "height": 1400,
       "id": 12,
       "role": "draw",
       "thumb": "cards/thumb/circle-12-thumb.webp",
@@ -159,7 +159,7 @@
     },
     {
       "full": "cards/full/circle-13.webp",
-      "height": 1398,
+      "height": 1400,
       "id": 13,
       "role": "draw",
       "thumb": "cards/thumb/circle-13-thumb.webp",
@@ -179,7 +179,7 @@
         "en": "Monotone circle",
         "hu": "Monoton kör"
       },
-      "width": 1381
+      "width": 1400
     },
     {
       "full": "cards/full/circle-15.webp",
@@ -191,7 +191,7 @@
         "en": "Weakening circle",
         "hu": "Elgyengülő kör"
       },
-      "width": 1389
+      "width": 1400
     },
     {
       "full": "cards/full/circle-16.webp",
@@ -203,7 +203,7 @@
         "en": "Self-confident circle",
         "hu": "Magabiztos kör"
       },
-      "width": 1395
+      "width": 1400
     },
     {
       "full": "cards/full/circle-17.webp",
@@ -215,7 +215,7 @@
         "en": "Persistent circle",
         "hu": "Kitartó kör"
       },
-      "width": 1379
+      "width": 1400
     },
     {
       "full": "cards/full/circle-18.webp",
@@ -227,11 +227,11 @@
         "en": "Definite circle",
         "hu": "Határozott kör"
       },
-      "width": 1397
+      "width": 1400
     },
     {
       "full": "cards/full/circle-19.webp",
-      "height": 1387,
+      "height": 1400,
       "id": 19,
       "role": "draw",
       "thumb": "cards/thumb/circle-19-thumb.webp",
@@ -251,11 +251,11 @@
         "en": "Manipulated circle",
         "hu": "Manipulált kör"
       },
-      "width": 1398
+      "width": 1400
     },
     {
       "full": "cards/full/circle-21.webp",
-      "height": 1391,
+      "height": 1400,
       "id": 21,
       "role": "draw",
       "thumb": "cards/thumb/circle-21-thumb.webp",
@@ -275,7 +275,7 @@
         "en": "Fleeing circle",
         "hu": "Menekülő kör"
       },
-      "width": 1365
+      "width": 1400
     },
     {
       "full": "cards/full/circle-23.webp",
@@ -287,7 +287,7 @@
         "en": "Violent circle",
         "hu": "Erőszakos kör"
       },
-      "width": 1375
+      "width": 1400
     },
     {
       "full": "cards/full/circle-24.webp",
@@ -311,7 +311,7 @@
         "en": "Isolated circle",
         "hu": "Elszigetelt kör"
       },
-      "width": 1387
+      "width": 1400
     },
     {
       "full": "cards/full/circle-26.webp",
@@ -323,7 +323,7 @@
         "en": "Guilty circle",
         "hu": "Bűntudatos kör"
       },
-      "width": 1398
+      "width": 1400
     },
     {
       "full": "cards/full/circle-27.webp",
@@ -335,7 +335,7 @@
         "en": "Circle of desires",
         "hu": "A vágyak köre"
       },
-      "width": 1386
+      "width": 1400
     },
     {
       "full": "cards/full/circle-28.webp",
@@ -347,7 +347,7 @@
         "en": "Circle of illusion",
         "hu": "A káprázat köre"
       },
-      "width": 1392
+      "width": 1400
     },
     {
       "full": "cards/full/circle-29.webp",
@@ -359,7 +359,7 @@
         "en": "Circle of conception",
         "hu": "A fogantatás köre"
       },
-      "width": 1391
+      "width": 1400
     },
     {
       "full": "cards/full/circle-30.webp",
@@ -371,11 +371,11 @@
         "en": "Evil circle",
         "hu": "Gonosz kör"
       },
-      "width": 1389
+      "width": 1400
     },
     {
       "full": "cards/full/circle-31.webp",
-      "height": 1394,
+      "height": 1400,
       "id": 31,
       "role": "draw",
       "thumb": "cards/thumb/circle-31-thumb.webp",
@@ -395,7 +395,7 @@
         "en": "Depressive circle",
         "hu": "Depressziós kör"
       },
-      "width": 1394
+      "width": 1400
     },
     {
       "full": "cards/full/circle-33.webp",
@@ -407,7 +407,7 @@
         "en": "Proud circle (Circle of Ego)",
         "hu": "Büszke kör (az ego köre)"
       },
-      "width": 1389
+      "width": 1400
     },
     {
       "full": "cards/full/circle-34.webp",
@@ -419,7 +419,7 @@
         "en": "Circle of good faith",
         "hu": "Jóhiszemű kör"
       },
-      "width": 1381
+      "width": 1400
     },
     {
       "full": "cards/full/circle-35.webp",
@@ -431,11 +431,11 @@
         "en": "Concealed circle",
         "hu": "Rejtőzködő kör"
       },
-      "width": 1387
+      "width": 1400
     },
     {
       "full": "cards/full/circle-36.webp",
-      "height": 1398,
+      "height": 1400,
       "id": 36,
       "role": "draw",
       "thumb": "cards/thumb/circle-36-thumb.webp",
@@ -447,7 +447,7 @@
     },
     {
       "full": "cards/full/circle-37.webp",
-      "height": 1391,
+      "height": 1400,
       "id": 37,
       "role": "draw",
       "thumb": "cards/thumb/circle-37-thumb.webp",
@@ -467,7 +467,7 @@
         "en": "Insatiable circle",
         "hu": "Telhetetlen kör"
       },
-      "width": 1387
+      "width": 1400
     },
     {
       "full": "cards/full/circle-39.webp",
@@ -479,7 +479,7 @@
         "en": "Frozen circle (the circle of water and ice)",
         "hu": "Megfagyott kör (a víz és jég köre)"
       },
-      "width": 1398
+      "width": 1400
     },
     {
       "full": "cards/full/circle-40.webp",
@@ -491,7 +491,7 @@
         "en": "Live circle (the circle of water and life)",
         "hu": "Élő kör (a víz és élet köre)"
       },
-      "width": 1392
+      "width": 1400
     },
     {
       "full": "cards/full/circle-41.webp",
@@ -503,11 +503,11 @@
         "en": "Superstitious circle",
         "hu": "Babonás kör"
       },
-      "width": 1381
+      "width": 1400
     },
     {
       "full": "cards/full/circle-42.webp",
-      "height": 1391,
+      "height": 1400,
       "id": 42,
       "role": "draw",
       "thumb": "cards/thumb/circle-42-thumb.webp",
@@ -527,7 +527,7 @@
         "en": "Impetuous circle",
         "hu": "Indulatos kör"
       },
-      "width": 1397
+      "width": 1400
     },
     {
       "full": "cards/full/circle-44.webp",
@@ -539,7 +539,7 @@
         "en": "Vortical circle",
         "hu": "Örvénylő kör"
       },
-      "width": 1386
+      "width": 1400
     },
     {
       "full": "cards/full/circle-45.webp",
@@ -551,11 +551,11 @@
         "en": "Conscious circle",
         "hu": "Tudatos kör"
       },
-      "width": 1378
+      "width": 1400
     },
     {
       "full": "cards/full/circle-46.webp",
-      "height": 1394,
+      "height": 1400,
       "id": 46,
       "role": "draw",
       "thumb": "cards/thumb/circle-46-thumb.webp",
@@ -575,7 +575,7 @@
         "en": "Not a circle (Time egg)",
         "hu": "Nem kör (Időtojás)"
       },
-      "width": 1373
+      "width": 1400
     },
     {
       "full": "cards/full/circle-48.webp",
@@ -587,7 +587,7 @@
         "en": "Magical circle",
         "hu": "Mágikus kör"
       },
-      "width": 1387
+      "width": 1400
     },
     {
       "full": "cards/full/circle-49.webp",
@@ -599,7 +599,7 @@
         "en": "Chaotic circle",
         "hu": "Kaotikus kör"
       },
-      "width": 1383
+      "width": 1400
     },
     {
       "full": "cards/full/circle-back.webp",
@@ -611,7 +611,7 @@
         "en": "Circle of the Body and the Soul",
         "hu": "A test és a lélek köre"
       },
-      "width": 1392
+      "width": 1400
     }
   ],
   "draw_ids": [
