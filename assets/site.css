@@ -194,3 +194,11 @@ html[lang="hu"] [data-lang-block="en"] { display: none !important; }
 .legend-notes strong { color: var(--ink); }
 .two-gates-card { max-width: 780px; margin-inline: auto; border-color: var(--gold); }
 .two-gates-card h2 { font-family: Georgia, serif; font-weight: 500; margin-top: .35rem; }
+button.studio-zoom, button.studio-zoom:hover:not(:disabled) { display: block; width: 100%; min-width: 0; min-height: 0; padding: 0; border: 1px solid var(--line); background: transparent; cursor: zoom-in; }
+.hero-art button.studio-zoom { border-radius: .7rem; overflow: hidden; }
+.gallery button.studio-zoom { border-radius: .4rem; overflow: hidden; }
+button.studio-zoom:hover:not(:disabled) { border-color: var(--gold); box-shadow: 0 6px 20px #18222624; }
+.studio-lightbox { width: min(95vw, 1320px); max-height: 94vh; margin: auto; padding: 1rem 1.15rem 1.15rem; background: var(--panel); color: var(--ink); border: 1px solid var(--gold); border-radius: .75rem; box-shadow: 0 18px 48px #0f171b66; }
+.studio-lightbox::backdrop { background: #10191dc7; }
+.studio-lightbox img { display: block; margin: auto; width: auto; height: auto; max-width: 100%; max-height: calc(94vh - 5.5rem); object-fit: contain; border-radius: .45rem; }
+.studio-lightbox-title { margin: 0; font-family: Georgia, serif; font-size: clamp(1.05rem, 2.2vw, 1.35rem); font-weight: 600; color: var(--gold); }
