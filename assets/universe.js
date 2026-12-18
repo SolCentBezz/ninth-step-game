@@ -184,15 +184,48 @@
 
     if (showPath && (mode === "SPACE" || mode === "REALITY") && goldenPath.length > 1) {
       ctx.save();
+      ctx.beginPath();
+      ctx.rect(originX, originY, boxSize, boxSize);
+      ctx.clip();
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.beginPath();
-      goldenPath.forEach((pt, idx) => {
+      const halfN = n / 2;
+      for (let idx = 0; idx < goldenPath.length; idx++) {
+        const pt = goldenPath[idx];
         const px = originX + (pt.c + 0.5) * cellSize;
         const py = originY + (pt.r + 0.5) * cellSize;
-        if (idx === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
+        if (idx === 0) {
+          ctx.moveTo(px, py);
+        } else if (mode === "SPACE") {
+          const prev = goldenPath[idx - 1];
+          const prevX = originX + (prev.c + 0.5) * cellSize;
+          const prevY = originY + (prev.r + 0.5) * cellSize;
+          const rawDr = pt.r - prev.r;
+          const rawDc = pt.c - prev.c;
+          let adjDr = rawDr;
+          let adjDc = rawDc;
+          if (rawDr > halfN) adjDr -= n;
+          else if (rawDr < -halfN) adjDr += n;
+          if (rawDc > halfN) adjDc -= n;
+          else if (rawDc < -halfN) adjDc += n;
+          if (adjDr !== rawDr || adjDc !== rawDc) {
+            const endX = prevX + adjDc * cellSize;
+            const endY = prevY + adjDr * cellSize;
+            for (const offX of [-boxSize, 0, boxSize]) {
+              for (const offY of [-boxSize, 0, boxSize]) {
+                ctx.moveTo(prevX + offX, prevY + offY);
+                ctx.lineTo(endX + offX, endY + offY);
+              }
+            }
+            ctx.moveTo(px, py);
+          } else {
+            ctx.lineTo(px, py);
+          }
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
       ctx.strokeStyle = "rgba(12, 20, 26, 0.82)";
       ctx.lineWidth = Math.max(4.5, cellSize * 0.13);
       ctx.stroke();
