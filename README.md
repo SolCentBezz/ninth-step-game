@@ -4,11 +4,12 @@
 
 ## English
 
-A bilingual, standalone invitation to a physical board game, shared Word-Creation, the **My Circles** painting universe, and the official Q9 frame legend.
+A bilingual, standalone invitation to a physical board game, shared Word-Creation, the **My Circles** painting universe, the **7×7 Universe Explorer**, and the official Q9 frame legend.
 
 Official entry domains: [ninthstepgame.com](https://ninthstepgame.com) · [9thstepgame.com](https://9thstepgame.com) · [kilencediklepcso.hu](https://kilencediklepcso.hu).
 
 - [Home](./index.html)
+- [Universe Explorer](./universe/index.html): standalone client-side 7×7 board-to-crystal explorer across 97 levels (`Z = -48 … 0 … +48`), supporting seven-star rook formations and single-row / single-column 0-shell worlds, with an air-gapped Universe Card and local PNG keepsake export.
 - [Legend of the Nine Guardians](./legend/index.html): full bilingual scroll of the nine gates, cultural notes, and direct bridge to [q9shield.hu](https://q9shield.hu/).
 - [My Circles](./circles/index.html): seven distinct paintings from IDs 1–49; the origin card and shared back are not drawn.
 - [English and Hungarian rules v1.8.2](./rules/index.html): twelve PDFs, six and 16 pages per language, opening in a new tab for reading or printing; A4, 100% / Actual size, long-edge duplex. Print booklet 04's page 4 as an extra single-sided command sheet.
@@ -19,9 +20,9 @@ Official entry domains: [ninthstepgame.com](https://ninthstepgame.com) · [9thst
 
 The repository contains only final website assets. Private build scripts, rights records, raw masters, audit records and development history are not included in its file surface.
 
-The two v1.8.2 test tables share a single rule engine; the twelve approved bilingual PDFs replace the public v1.8.1 edition. Original v1.8.1 sources remain unchanged outside this repository. The checksum list covers all 143 other public worktree files; its own checksum is recorded in the private publication manifest.
+The two v1.8.2 test tables share a single rule engine; the twelve approved bilingual PDFs replace the public v1.8.1 edition. Original v1.8.1 sources remain unchanged outside this repository. The checksum list covers all 146 other public worktree files; its own checksum is recorded in the private publication manifest.
 
-The reader and media loading use local assets without external fonts, scripts or analytics. Static HTTP serving is needed for the JSON-based reader; a browser's incidental cache is not a promised offline installation.
+The reader, Universe Explorer and media loading use local assets without external fonts, scripts or analytics. Static HTTP serving is needed for the JSON-based reader; a browser's incidental cache is not a promised offline installation.
 
 The reading uses full 1400px card derivatives with click-to-enlarge viewing. An optional plain-text poem/story (up to 1200 characters and 24 lines) is included in the locally generated Memorial PNG without uploading it; an empty field remains valid. With text, the canvas height grows to keep all artwork, captions and source credit separate.
 
@@ -33,15 +34,16 @@ Authentic approved studio crops, an uncropped 4:3 hero presentation and language
 
 Official contact for publisher, distributor, playtest and patronage inquiries: **[info@kilencediklepcso.hu](mailto:info@kilencediklepcso.hu)**.
 
-The `/circles/` page includes a static bilingual 7×7 board-to-card reading guide and inline SVG diagrams for entering a physical seven-star formation.
+The `/circles/` page includes a static bilingual 7×7 board-to-card reading guide and inline SVG diagrams for entering a physical seven-star formation, while `/universe/` adds the 8th Bronze Frame coordinate (`x_A`) to render the 97-level Space, Reality and Time crystal matrices locally.
 
 ## Magyar
 
-Kétnyelvű, önálló meghívás egy fizikai táblajátékhoz, közös **Szó-Teremtéshez**, a **Köreim** festmény-univerzumhoz és a Q9 univerzum hivatalos kerettörténetéhez.
+Kétnyelvű, önálló meghívás egy fizikai táblajátékhoz, közös **Szó-Teremtéshez**, a **Köreim** festmény-univerzumhoz, a **7×7-es Univerzum-felfedezőhöz** és a Q9 univerzum hivatalos kerettörténetéhez.
 
 Hivatalos belépési kapuk: [ninthstepgame.com](https://ninthstepgame.com) · [9thstepgame.com](https://9thstepgame.com) · [kilencediklepcso.hu](https://kilencediklepcso.hu).
 
 - [Főkapu](./index.html?lang=hu)
+- [Univerzum-felfedező](./universe/index.html?lang=hu): önálló kliensoldali 7×7-es tábla–kristály felfedező 97 szinten át (`Z = -48 … 0 … +48`) a hétbástyás, valamint az egysoros és egyoszlopos 0-kagylós világokhoz, légréses Univerzum-kártyával és helyi PNG emléklappal.
 - [A Kilenc Őrző Legendája](./legend/index.html?lang=hu): a kilenc kapu teljes kétnyelvű tekercse és közvetlen átlépés a [q9shield.hu](https://q9shield.hu/) 3D kristály-szimulátorba.
 - [Köreim](./circles/index.html?lang=hu): hét különböző kép az 1–49 húzópakliból; az eredetkártya és a közös hátlap nem húzható.
 - [Angol és magyar szabályfüzetek v1.8.2](./rules/index.html?lang=hu): tizenkét PDF, nyelvenként hat füzet és 16 oldal; új lapon nyílnak meg olvasásra vagy nyomtatásra. A4, 100% / Tényleges méret, hosszú él menti átfordítás. A 04. füzet 4. oldalán lévő Parancslapból egyoldalas pluszpéldány ajánlott.
@@ -52,9 +54,9 @@ Hivatalos belépési kapuk: [ninthstepgame.com](https://ninthstepgame.com) · [9
 
 A repó kizárólag végtermékeket tartalmaz. A privát építőszkriptek, jogosultsági jegyzék, nyers mesterek, auditjelentések és fejlesztési történet nem részei a fájlfelületének.
 
-A két v1.8.2 tesztasztal közös szabálymotort használ; a tizenkét jóváhagyott kétnyelvű PDF váltja fel a publikus v1.8.1 kiadást. Az eredeti v1.8.1 források e repón kívül változatlanok maradnak. Az ellenőrzőösszeg-lista a 143 másik publikus munkafafájlt tartalmazza; saját hashét a privát Publication Manifest rögzíti.
+A két v1.8.2 tesztasztal közös szabálymotort használ; a tizenkét jóváhagyott kétnyelvű PDF váltja fel a publikus v1.8.1 kiadást. Az eredeti v1.8.1 források e repón kívül változatlanok maradnak. Az ellenőrzőösszeg-lista a 146 másik publikus munkafafájlt tartalmazza; saját hashét a privát Publication Manifest rögzíti.
 
-Az olvasó és a média helyi állományokat használ külső font, script és analitika nélkül. A JSON-alapú olvasó statikus HTTP-kiszolgálást igényel; a böngésző esetleges cache-e nem ígért offline telepítés.
+Az olvasó, az Univerzum-felfedező és a média helyi állományokat használ külső font, script és analitika nélkül. A JSON-alapú olvasó statikus HTTP-kiszolgálást igényel; a böngésző esetleges cache-e nem ígért offline telepítés.
 
 Az olvasás a teljes, 1400 px-es képmásolatokat használja, kattintásra nagyítással. Az opcionális, tiszta szövegű vers/történet (legfeljebb 1200 karakter és 24 sor) feltöltés nélkül kerül a helyben generált Emléktablóra; üresen is hagyható. Szöveg esetén a vászon magassága a képek, címek és forrásjelölés átfedésmentességéhez igazodik.
 
@@ -66,4 +68,4 @@ A weboldal jóváhagyott autentikus műtermi cropokat, csonkítatlan 4:3 Hero-me
 
 Kiadói, terjesztői, tesztelői és mecénási megkeresések hivatalos címe: **[info@kilencediklepcso.hu](mailto:info@kilencediklepcso.hu)**.
 
-A `/circles/` oldalon statikus kétnyelvű 7×7-es mezőszám-kiolvasási útmutató és beágyazott SVG segédábrák segítik a saját hétcsillagos állás bevitelét.
+A `/circles/` oldalon statikus kétnyelvű 7×7-es mezőszám-kiolvasási útmutató és beágyazott SVG segédábrák segítik a saját hétcsillagos állás bevitelét, a `/universe/` oldalon pedig a 8. Bronzkeret-koordinátával (`x_A`) helyben kirajzolhatók a 97 szintes Tér, Valóság és Idő kristálymátrixok.

@@ -92,6 +92,9 @@
     physical.hidden = true;
     start.hidden = false;
     errorBox.hidden = true;
+    if (location.hash.startsWith("#cards=")) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
   }
 
   function showArchive() {
@@ -258,6 +261,25 @@
     if (!archive.hidden && catalogue && site.validLanguage) showArchive();
     if (dialogCard && site.validLanguage) openArtwork(dialogCard.card, dialogCard.hiddenTitle);
   });
+  function applyHashCards() {
+    if (!catalogue || !site.validLanguage || !location.hash.startsWith("#cards=")) return;
+    let rawCards = "";
+    try {
+      rawCards = decodeURIComponent(location.hash.slice(7));
+    } catch (error) {
+      physical.hidden = false;
+      failed(error);
+      return;
+    }
+    document.getElementById("physical-ids").value = rawCards;
+    try {
+      begin(core.parsePhysicalDeck(rawCards));
+    } catch (error) {
+      physical.hidden = false;
+      failed(error);
+    }
+  }
+  addEventListener("hashchange", applyHashCards);
   fetch("./circles_data.json", { credentials: "omit" })
     .then(response => {
       if (!response.ok) throw new Error("Catalog request failed.");
@@ -266,6 +288,7 @@
     .then(data => {
       catalogue = core.validateCatalogue(data);
       drawButton.disabled = !site.validLanguage;
+      applyHashCards();
     })
     .catch(error => {
       drawButton.disabled = true;
