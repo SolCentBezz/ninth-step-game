@@ -730,7 +730,14 @@
     }
   }
 
+  function clearPosHash() {
+    if (location.hash.startsWith("#pos=")) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  }
+
   function loadPreset(preset) {
+    clearPosHash();
     state.gold = preset.gold;
     state.bronze = preset.bronze;
     state.silvers = [...preset.silvers];
@@ -778,6 +785,7 @@
     renderAll();
   });
   document.getElementById("clear-board").addEventListener("click", () => {
+    clearPosHash();
     state.gold = null;
     state.bronze = null;
     state.silvers = [null, null, null, null, null];
@@ -867,7 +875,44 @@
     ));
   });
 
+  function applyHashPosition() {
+    if (!site.validLanguage || !location.hash.startsWith("#pos=")) return false;
+    let rawPos = "";
+    try {
+      rawPos = decodeURIComponent(location.hash.slice(5));
+    } catch {
+      statusEl.className = "universe-status status-invalid";
+      statusEl.textContent = site.language === "hu"
+        ? "⚠️ Érvénytelen #pos= címformátum."
+        : "⚠️ Malformed #pos= URL fragment.";
+      crystalStage.hidden = true;
+      cardSection.hidden = true;
+      return true;
+    }
+    eightInput.value = rawPos.replace("|", " | ").replace(/,/g, ", ");
+    const parsed = core.parseEightEntry(rawPos);
+    if (!parsed.valid) {
+      statusEl.className = "universe-status status-invalid";
+      statusEl.textContent = site.language === "hu"
+        ? "⚠️ A megadott #pos= állás nem tartalmaz 8 érvényes mezőt (1–49)."
+        : "⚠️ The #pos= fragment does not contain 8 valid cells (1–49).";
+      crystalStage.hidden = true;
+      cardSection.hidden = true;
+      return true;
+    }
+    state.gold = parsed.gold;
+    state.bronze = parsed.bronze;
+    state.silvers = parsed.silvers;
+    state.frame = parsed.frame;
+    state.zLevel = 0;
+    syncInputBoxFromState();
+    renderAll();
+    return true;
+  }
+  addEventListener("hashchange", applyHashPosition);
   site.onLanguageChange(() => renderAll());
-  syncInputBoxFromState();
-  renderAll();
+  if (!applyHashPosition()) {
+    syncInputBoxFromState();
+    renderAll();
+  }
 })();

@@ -243,6 +243,179 @@
   .clickable-cell { cursor: pointer; }
   .clickable-cell:hover { fill: rgba(255, 255, 255, 0.09); }
   .target-cell { cursor: pointer; }
+  .move-item {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 2px;
+  }
+  .move-eye {
+    background: #172336;
+    border: 1px solid #3b5278;
+    color: var(--sky);
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .move-eye:hover, .move-eye.active-eye {
+    background: #1e3a5f;
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .m3-mobile-tabs {
+    display: none;
+    width: 100%;
+    gap: 5px;
+    margin-bottom: 4px;
+  }
+  .m3-mob-btn {
+    flex: 1 1 0;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-col);
+    border-radius: 7px;
+    padding: 7px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .m3-mob-btn.active {
+    background: linear-gradient(135deg, #0f766e, #115e59);
+    border-color: var(--gold);
+    color: #fff;
+  }
+  .world-handoff-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(74, 222, 128, 0.28);
+  }
+  .handoff-btn {
+    flex: 1 1 120px;
+    font-size: 11.5px;
+    padding: 4px 8px;
+    min-height: 30px;
+    text-align: center;
+  }
+  @media (max-width: 959px) {
+    html {
+      background: var(--bg-dark);
+    }
+    body {
+      height: auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .topbar {
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    .brand {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .brand-title { font-size: 14.5px; }
+    .brand-sub { font-size: 11px; }
+    .mode-tabs {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .mode-tab {
+      padding: 7px 6px;
+      font-size: 12px;
+      text-align: center;
+      min-height: 38px;
+    }
+    .toolbar {
+      width: 100%;
+      gap: 5px;
+    }
+    .toolbar .btn {
+      flex: 1 1 auto;
+      min-height: 36px;
+      padding: 5px 7px;
+      font-size: 11.5px;
+      text-align: center;
+    }
+    .workspace {
+      flex-direction: column;
+      overflow: visible;
+      flex: 0 0 auto;
+    }
+    .boards-area {
+      width: 100%;
+      flex-direction: column;
+      padding: 6px 6px 2px;
+      gap: 8px;
+      overflow: visible;
+      flex: 0 0 auto;
+    }
+    .m3-mobile-tabs {
+      display: flex;
+    }
+    .board-wrap {
+      width: 100%;
+      height: auto;
+      max-height: none;
+      flex: 0 0 auto;
+    }
+    .board-wrap.mobile-hidden-board {
+      display: none !important;
+    }
+    .board-caption {
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+    .board-svg,
+    .dual-mode .board-svg {
+      width: 100%;
+      height: auto;
+      max-height: none;
+      max-width: min(100%, 540px);
+      aspect-ratio: 1 / 1;
+    }
+    .sidebar {
+      width: 100%;
+      flex-shrink: 1;
+      border-left: none;
+      border-top: 1px solid var(--border-col);
+      overflow: visible;
+      padding: 8px;
+      gap: 8px;
+    }
+    .sidebar > .card { order: 4; }
+    .sidebar > .status-banner { order: 1; }
+    .sidebar > .m3-command-card { order: 2; }
+    .sidebar > .legal-moves-card { order: 3; }
+    .sidebar > .log-card { order: 6; }
+    .moves-list {
+      max-height: none;
+      gap: 6px;
+    }
+    .move-pill {
+      min-height: 38px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+    }
+    .move-eye {
+      min-height: 38px;
+      min-width: 36px;
+      font-size: 13px;
+    }
+    .presets-row .btn, .handoff-btn {
+      min-height: 36px;
+      padding: 6px 9px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -278,7 +451,7 @@
 
 <script>
 "use strict";
-const I18N = {"banner_or_frame": " vagy a saját Bronzkeretedre", "banner_sandbox": "✋ <b>SZABAD BEMUTATÓ (HOMOKOZÓ) AKTÍV:</b> Kattints bármely bábura vagy Bronzkeretre, majd kattints bármelyik mezőre az azonnali áthelyezéshez!", "banner_turn": "<b>{round}. kör • Soron következik: {name}</b><br/><span style=\"font-size:12px;font-weight:500;color:#dbeafe;\">Kattints egy saját bábura{orFrame}, majd válassz zöld célmezőt!</span>", "brand_sub": "Interaktív Bemutató- és Próbajáték-Asztal · v1.8.2 (HU)", "brand_title": "A KILENCEDIK LÉPCSŐ (v1.8.2)", "bronze_letter": "B", "btn_coords_off": "Koordináták: KI", "btn_coords_on": "Koordináták: BE", "btn_digits_off": "Arab számok: KI", "btn_digits_on": "Arab számok: BE", "btn_forced_skip": "⚠️ Nincs szabályos lépés — Kényszerű kimaradás rögzítése", "btn_quick_frame": "Bronzkeret kijelölése (R{r}:C{c})", "btn_reset": "↻ Alaphelyzet", "btn_sandbox_off": "✋ Szabad Bemutató: KI", "btn_sandbox_on": "✋ Szabad Bemutató: BE", "btn_undo": "↩ Visszavonás", "card_frame_title": "{name} (Keret: R{r}:C{c})", "circle_south": "Kör (Dél)", "circle_south_upper": "KÖR (Dél)", "cycle_svg_label": "KÖRKÍGYÓ", "dir_stay": "0 (helyben)", "dirs": {"NE": "ÉK", "NW": "ÉNy", "SE": "DK", "SW": "DNy"}, "doc_title": "A Kilencedik Lépcső (v1.8.2) — Interaktív Bemutató- és Próbajáték-Asztal", "frame_building": "Épül...", "frame_line": "Arany–Bronz sortávolság: <b>{rd}</b> • Keret mezője: <b>{fv}</b> {status}", "frame_match": "✓ Egyezik", "frame_mismatch": "✗ Eltér", "frame_r4c4_err": "R4:C4 TILOS!", "frame_zero_wait": "Induló 0 (1–6 kell)", "gold_letter": "A", "hdr_legal_moves": "Választható Szabályos Lépések {cnt}", "hdr_log": "Lépésnapló", "html_lang": "hu", "log_forced_skip": "{round}. kör • ⚠️ {name}: kényszerű kimaradás (0 szabályos lépés).", "log_frame_move": "{round}. kör • {name} Bronzkeret: R{r0}:C{c0} —[{steps} {dirLabel}]→ R{tr}:C{tc}", "log_m1_move": "{round}. kör • {name}: R{r0}:C{c0} —[{steps} {dir}, {rail}]→ R{tr}:C{tc}", "log_piece_move": "{round}. kör • {name} ({metal}): R{r0}:C{c0} —[{steps} {dirLabel}]→ R{tr}:C{tc}", "m1_btn_std": "2 fős Csillagfutam", "m1_btn_warm": "0. Közös Bemelegítés (7 bábu)", "m1_circle_first": "✨ Kör elérte a 7 sor + 7 oszlopot! Négyzet még megkapja a(z) {round}. körbeli válaszlépését!", "m1_circle_win": "🏆 KÖR (Dél) GYŐZÖTT a(z) {round}. körben (7 sor + 7 oszlop)!", "m1_double_c_or_shared": "Kör / Megosztott", "m1_double_s": "Négyzet", "m1_double_stuck": "Kettős beszorulás: {winner} győzelem!", "m1_hdr_presets": "Gyors Előbeállítások (1. füzet)", "m1_hdr_status": "7 sor + 7 oszlop Állapot", "m1_log_start": "1. füzet — Csillagfutam elindult! Kör (Dél, R7) kezd. Cél: 7 sor + 7 oszlop (0-lépés nem él, csak új üres mezőre érkezhetsz).", "m1_log_warmup": "0. lépcső — Közös Bemelegítés: próbáljátok ki szabadon az 1–6 átlós ugrásokat és a falpattanást!", "m1_r20_c": "20. kör vége: KÖR GYŐZ ({scC} vs. {scS} lefedett sor+oszlop)!", "m1_r20_draw": "20. kör vége: MEGOSZTOTT GYŐZELEM ({scC}–{scS} lefedett sor+oszlop)!", "m1_r20_s": "20. kör vége: NÉGYZET GYŐZ ({scS} vs. {scC} lefedett sor+oszlop)!", "m1_shared_win": "🏆 MEGOSZTOTT GYŐZELEM a(z) {round}. körben! Mindketten elértétek a 7 sor + 7 oszlop csillagképet!", "m1_square_win": "🏆 NÉGYZET (Észak) GYŐZÖTT a(z) {round}. körben (7 sor + 7 oszlop)!", "m1_warmup_done": "Bemelegítés kész: mind a 7 sor és 7 oszlop 1–1 bábuval lefedve!", "m2_btn_2set": "Kezdő 2 készlet", "m2_btn_3set": "Haladó 3 fő (Perem)", "m2_btn_4set": "Haladó 4 fő (Perem)", "m2_btn_7261": "★ Első véghajrá (IMG_7261)", "m2_btn_7264": "★ Első 2/2 Csúcs (IMG_7264)", "m2_hdr_peaks": "Kooperatív Csúcsok", "m2_hdr_presets": "Felállások és Első Élő Játékunk (2. füzet)", "m2_log_7261": "Betöltve az első élő tesztjáték véghajrája (IMG_7261): Kör világa már kész (Élő Csapattárs), Négyzet 3 lépésre a Teljes Teremtéstől!", "m2_log_7264": "Betöltve az első élő tesztjáték 2/2 Teljes Teremtés győzelme (IMG_7264)!", "m2_log_start": "2. füzet — Teremtés elindult! Építsetek szabályos 7-csillagos világokat (7 sor + 7 oszlop + helyes Arany–Bronz sortávolság a kereten)!", "m2_peak_0_2": "0/2 kész világ", "m2_peak_1_2": "✨ 1/2 = Hajnali Siker (Bronz Csúcs)!", "m2_peak_2_2": "🏆 2/2 = TELJES TEREMTÉS (Ezüst Csúcs)!", "m2_peak_n": "{ready}/{total} kész világ a táblán", "m2_rest_btn": "✓ Élő Csapattárs: {name} pihen ebben a körben", "m2_rest_log": "{round}. kör • ✓ {name} (Élő Csapattárs) pihen, kész világa változatlanul áll.", "m3_active_tag": " • [Aktív]", "m3_b0_title": "VÁNDOR TÁBLÁJA (Kör)", "m3_b1_title": "VADÁSZ TÁBLÁJA (Négyzet)", "m3_banner_plan_h": "<b>{round}/9. kör — 2. VADÁSZ (Négyzet)</b> állítja össze a parancsát a jobb táblán.", "m3_banner_plan_w": "<b>{round}/9. kör — 1. VÁNDOR (Kör)</b> állítja össze a parancsát a bal táblán.", "m3_banner_ready0": "<b>0. Vak Nyitás — Mindkét induló világ kész!</b> Kattints a nyitó felfedés gombra!", "m3_banner_ready_rev": "<b>{round}/9. kör — Mindkét parancs kész!</b> Kattints a közös felfedés és kiértékelés gombra!", "m3_banner_setup": "<b>0. Vak Nyitás építése — {who}:</b> helyezd le a(z) <b>{nextItem}</b>!", "m3_btn_clear0": "Tábla ürítése", "m3_btn_default0": "Alap 0. világok", "m3_btn_empty0": "Üres tábla (0. Vak Nyitás)", "m3_btn_hide_off": "Parancs elrejtése: KI", "m3_btn_hide_on": "Parancs elrejtése: BE", "m3_btn_lock0": "✓ 0. világ rögzítése", "m3_btn_lock_cmd": "✓ Parancs lezárása", "m3_btn_random0": "🎲 Véletlen 0. világok", "m3_btn_reset_draft": "Parancs törlése", "m3_btn_rev0": "⚡ 0. VAK NYITÁS FELFEDÉSE (PECSÉTELÉS + FELOLDÁS → 1. KÖR)!", "m3_btn_reveal": "⚡ 4–5–6. LÉPÉS: FELFEDÉS, PECSÉTELÉS ÉS FELOLDÁS!", "m3_btn_sample7": "★ Tankönyvi Mintakör", "m3_btn_sel_frame": "Keret kiválasztása", "m3_btn_stuck": "⚠️ Beszorulás rögzítése (nincs szabályos parancscsomag)", "m3_card_h": "Vadász (Keret: {f})", "m3_card_w": "Vándor (Keret: {f})", "m3_cmd_frame": "Keret R{r0}:C{c0} → {steps} {dirLabel} → R{tr}:C{tc}", "m3_cmd_slide": "{metal} R{r0}:C{c0} → {steps} {dir} → R{tr}:C{tc} (becsúszás)", "m3_cmd_stay": "{metal} R{r0}:C{c0} → {steps} → R{tr}:C{tc} (helyben)", "m3_cmd_swap": "{metal} R{r0}:C{c0} → {steps} {dir} → R{tr}:C{tc} (helycsere)", "m3_frame_none": "még nincs", "m3_frame_stayed_short": "keret maradt", "m3_frame_stays": "— (marad R{r}:C{c}-n)", "m3_gold_free": "Vándor Arany: 🟢 SZABAD", "m3_gold_sealed": "Vándor Arany: 🔴 PECSÉTES", "m3_hdr_presets": "Beállítás és 0. Vak Nyitás (3. füzet)", "m3_hdr_seals": "Parancslap és Pecsétek ({cnt}/7)", "m3_lbl_frame": "Bronzkeret:", "m3_lbl_leader": "Vezérbábu:", "m3_leader_none": "— (nincs kiválasztva)", "m3_log_default": "3. füzet — Vándor és Vadász (1. kör): Először állítsd össze a Vándor parancscsomagját (Vezérbábu és/vagy Bronzkeret), majd a Vadászét, végül fedjétek fel egyszerre!", "m3_log_empty0": "0. Vak Nyitás (üres tábláról): Először a Vándor (bal tábla) rakja fel sorban az 1 Arany, 1 Bronz, 5 Ezüst bábut és a Bronzkeretet a zölden jelölt szabályos mezőkre!", "m3_log_rand_none": " Nyitáskor nem volt azonos mező+fém.", "m3_log_rand_prefix": "🎲 Új véletlen 0. Vak Nyitás kisorsolva és felfedve!", "m3_log_rand_seals": " Nyitó egyezés (piros pecsét): {cells}", "m3_log_rev0": "0. Vak Nyitás felfedve! {seals}{unsealed} → Indul az 1. kör!", "m3_log_reveal": "{round}. kör felfedés • Vándor: [{wL} | {wF}] • Vadász: [{hL} | {hF}]{seals}{unsealed}", "m3_log_sample7": "3. füzet Mintakör betöltve (R4:C6 már piros pecsétes): próbáld ki Vándorral az R3:C2 → 2 DK → R5:C4 + Keret R6:C4 → 2 ÉK → R4:C6 parancsot, Vadásszal pedig az R6:C3 → 1 ÉK → R5:C4 lépést!", "m3_new_seals": " • 🔴 Új pecsét: {list}", "m3_next_bronze": "BRONZ (B) bábut", "m3_next_done": "Kész! Kattints a Rögzítés gombra!", "m3_next_frame": "BRONZKERETET (sárga mezőre!)", "m3_next_gold": "ARANY (A) bábut", "m3_next_silver": "{idx}/5. EZÜST bábut", "m3_no_new_seals": " • Nincs új pecsét", "m3_placed_info": "Felhelyezett bábuk: <b>{cnt}/7</b> • Bronzkeret: <b>{frame}</b>", "m3_rev0_none": "Nincs nyitó egyezés.", "m3_rev0_seals": "🔴 Nyitó pecsétek: {cells}", "m3_setup_who_h": "2. VADÁSZ (jobb tábla)", "m3_setup_who_w": "1. VÁNDOR (bal tábla)", "m3_stuck_both": "🤝 DÖNTETLEN — Mindkét fél egyszerre szorult be!", "m3_stuck_h": "🏆 VÁNDOR (Kör) GYŐZÖTT — A Vadász beszorult (nem tud szabályos parancscsomagot adni)!", "m3_stuck_w": "🏆 VADÁSZ (Négyzet) GYŐZÖTT — A Vándor beszorult (nem tud szabályos parancscsomagot adni)!", "m3_unsealed_0": " • 🟢 Vándor kerete máris feloldotta R{r}:C{c}-t!", "m3_unsealed_turn": " • 🟢 Vándor kerete feloldotta R{r}:C{c} pecsétjét!", "m3_warn_invalid": "⚠️ A kör végén érvényes 7-csillagos világnak kell állnia (sortávolság = {dist} legyen a kereten)!", "m3_win_0_all7": "🏆 VADÁSZ GYŐZÖTT már a 0. Vak Nyitásnál (7/7 Teljes Pecsétzár)!", "m3_win_all7": "🏆 VADÁSZ (Négyzet) GYŐZÖTT a(z) {round}. körben — 7/7 Teljes Pecsétzár a feloldás után is!", "m3_win_r9_h": "🏆 9. kör vége: A Vándor Arany bábuja PIROS PECSÉTES maradt → VADÁSZ GYŐZÖTT!", "m3_win_r9_w": "🏆 9. kör vége: A Vándor Arany bábuja SZABAD maradt → VÁNDOR GYŐZÖTT!", "m4_banner_reloc": "🌅 <b>HAJNALI HELYCSERE (v1.8.2 — KEZDEMÉNYEZŐI HAZAIRÁNYÍTÁS):</b> <b>{mover}</b>, kattints egy kékkel jelölt szabad mezőre <b>{opp}</b> kezdő-/tartaléksorában a kiszorított Ezüst lehelyezéséhez!", "m4_card_c": "Kör • Dél (Keret: R{r}:C{c})", "m4_card_s": "Négyzet • Észak (Keret: R{r}:C{c})", "m4_double_stuck_reason": "Egymás utáni kettős beszorulás!", "m4_draw_rep": "🤝 DÖNTETLEN — Háromszori belső állásismétlés (3×)!", "m4_end32_draw": "🤝 {prefix} Teljes egyenlőség ({c1}–{c2} csillag, {s1}–{s2} sor+oszlop) → DÖNTETLEN!", "m4_end32_lines": "🏆 {prefix} {win} GYŐZ több lefedett sor+oszloppal ({s1} vs. {s2})!", "m4_end32_reason": "A Körkígyó-kő visszaért a 32. mezőre!", "m4_end32_stars": "🏆 {prefix} {win} GYŐZ több fénylő csillaggal ({c1} vs. {c2})!", "m4_hdr_bronze_setup": "Bronz (B) kezdőhelye az 1. lépés előtt", "m4_hdr_cycle": "Körkígyó: {step}/32", "m4_hdr_rep": "Állásismétlés: {rep}/3×", "m4_log_dawn": "{round}. kör • 🌅 HAJNALI HELYCSERE R{r}:C{c}-n! {mover} Ezüstje visszatért Pajzs alá — {mover} (a kezdeményező!) azonnal lehelyezi {opp} kiszorított Ezüstjét {opp} szabad kezdő-/tartaléksorába!", "m4_log_eclipse": "{round}. kör • 🔴 FÉNYTAKARÁS! {mover} Ezüst (R{r0}:C{c0} → R{r}:C{c}) Élő Hordozó lett; 1 {opp} Ezüst a tábla mellé került!", "m4_log_heart": "{round}. kör • ⚡ SZÍV-ÉRINTÉS! {mover} Arany R{r0}:C{c0} → R{r}:C{c}!", "m4_log_reloc": "   ↳ {mover} lehelyezte {opp} kiszorított Ezüstjét R{r}:C{c}-re.", "m4_log_rep": "⚖️ Háromszori belső állásismétlés (3×) lépett fel → DÖNTETLEN!", "m4_log_start": "4. füzet — Csillagközi bújócska (v1.8.2) elindult! Kör (Dél) kezd; a Körkígyó-kő a jobb alsó sarokban áll (0/32).", "m4_sidelined": "Tábla mellett pihenő Ezüst: {n} db", "m4_win_heart": "🏆 SZÍV-ÉRINTÉS! {mover} Aranya rálépett az ellenfél védtelen Aranyára (R{r}:C{c}) — AZONNALI GYŐZELEM!", "m4_win_reloc_world": "🏆 {winner} GYŐZÖTT a Hajnali Helycsere visszahelyezése után (kész 7-csillagos világ)!", "m4_win_world": "🏆 {winner} GYŐZÖTT! Felépítette a teljes, szabályos 7-csillagos világot (sortávolság = {dist})!", "metals": {"BRONZE": "Bronz", "CARRIER": "Élő Hordozó", "GOLD": "Arany", "SILVER": "Ezüst"}, "no_moves_from_cell": "Erről a mezőről nincs szabályos lépése ennek az elemnek.", "rails": {"NONE": "helyben", "PURPLE": "Lila", "YELLOW": "Sárga"}, "sb_btn_red": "🔴 Piros gyűrű ki-/bekapcsolása a kijelölt bábun", "sb_hdr": "Homokozó Eszközök", "sb_help": "Kattints egy bábura vagy keretre a táblán, majd kattints a kívánt célmezőre!", "select_unit_hint": "Válassz ki egy saját bábut (vagy Bronzkeretet) a táblán!", "shapes": {"CIRCLE": {"name": "Kör", "short": "K"}, "HEXAGON": {"name": "Hatszög", "short": "X"}, "SQUARE": {"name": "Négyzet", "short": "N"}, "TRIANGLE": {"name": "Háromszög", "short": "H"}}, "square_north": "Négyzet (Észak)", "square_north_upper": "NÉGYZET (Észak)", "tab_1": "1. Kapu: Csillagfutam", "tab_2": "2. Teremtés", "tab_3": "3. Vándor és Vadász (2 tábla)", "tab_4": "4. Csillagközi bújócska", "tag_dawn": " 🌅CSERE", "tag_eclipse": " 🔴TAKAR", "tag_heart": " ⚡SZÍV", "title_coords": "Sor (R1–R7) és oszlop (C1–C7) jelölések a táblán", "title_digits": "Arab szám-segéd (0–6) a mezők sarkában", "title_sandbox": "Szabad bemutató mód: bármely bábu vagy keret kötöttség nélkül áthelyezhető", "world_rc": "Sor: {r}/7 • Oszlop: {c}/7", "world_ready": "✓ KÉSZ VILÁG"};
+const I18N = {"banner_or_frame": " vagy a saját Bronzkeretedre", "banner_sandbox": "✋ <b>SZABAD BEMUTATÓ (HOMOKOZÓ) AKTÍV:</b> Kattints bármely bábura vagy Bronzkeretre, majd kattints bármelyik mezőre az azonnali áthelyezéshez!", "banner_turn": "<b>{round}. kör • Soron következik: {name}</b><br/><span style=\"font-size:12px;font-weight:500;color:#dbeafe;\">Kattints egy saját bábura{orFrame}, majd válassz zöld célmezőt!</span>", "brand_sub": "Interaktív Bemutató- és Próbajáték-Asztal · v1.8.2 (HU)", "brand_title": "A KILENCEDIK LÉPCSŐ (v1.8.2)", "bronze_letter": "B", "btn_coords_off": "Koordináták: KI", "btn_coords_on": "Koordináták: BE", "btn_digits_off": "Arab számok: KI", "btn_digits_on": "Arab számok: BE", "btn_forced_skip": "⚠️ Nincs szabályos lépés — Kényszerű kimaradás rögzítése", "btn_open_circles": "🎨 Köreim (7 kép) →", "btn_open_universe": "🌌 Univerzum →", "btn_quick_frame": "Bronzkeret kijelölése (R{r}:C{c})", "btn_reset": "↻ Alaphelyzet", "btn_sandbox_off": "✋ Szabad Bemutató: KI", "btn_sandbox_on": "✋ Szabad Bemutató: BE", "btn_undo": "↩ Visszavonás", "card_frame_title": "{name} (Keret: R{r}:C{c})", "circle_south": "Kör (Dél)", "circle_south_upper": "KÖR (Dél)", "cycle_svg_label": "KÖRKÍGYÓ", "dir_stay": "0 (helyben)", "dirs": {"NE": "ÉK", "NW": "ÉNy", "SE": "DK", "SW": "DNy"}, "doc_title": "A Kilencedik Lépcső (v1.8.2) — Interaktív Bemutató- és Próbajáték-Asztal", "frame_building": "Épül...", "frame_line": "Arany–Bronz sortávolság: <b>{rd}</b> • Keret mezője: <b>{fv}</b> {status}", "frame_match": "✓ Egyezik", "frame_mismatch": "✗ Eltér", "frame_r4c4_err": "R4:C4 TILOS!", "frame_zero_wait": "Induló 0 (1–6 kell)", "gold_letter": "A", "hdr_legal_moves": "Választható Szabályos Lépések {cnt}", "hdr_log": "Lépésnapló", "html_lang": "hu", "log_forced_skip": "{round}. kör • ⚠️ {name}: kényszerű kimaradás (0 szabályos lépés).", "log_frame_move": "{round}. kör • {name} Bronzkeret: R{r0}:C{c0} —[{steps} {dirLabel}]→ R{tr}:C{tc}", "log_m1_move": "{round}. kör • {name}: R{r0}:C{c0} —[{steps} {dir}, {rail}]→ R{tr}:C{tc}", "log_piece_move": "{round}. kör • {name} ({metal}): R{r0}:C{c0} —[{steps} {dirLabel}]→ R{tr}:C{tc}", "m1_btn_std": "2 fős Csillagfutam", "m1_btn_warm": "0. Közös Bemelegítés (7 bábu)", "m1_circle_first": "✨ Kör elérte a 7 sor + 7 oszlopot! Négyzet még megkapja a(z) {round}. körbeli válaszlépését!", "m1_circle_win": "🏆 KÖR (Dél) GYŐZÖTT a(z) {round}. körben (7 sor + 7 oszlop)!", "m1_double_c_or_shared": "Kör / Megosztott", "m1_double_s": "Négyzet", "m1_double_stuck": "Kettős beszorulás: {winner} győzelem!", "m1_hdr_presets": "Gyors Előbeállítások (1. füzet)", "m1_hdr_status": "7 sor + 7 oszlop Állapot", "m1_log_start": "1. füzet — Csillagfutam elindult! Kör (Dél, R7) kezd. Cél: 7 sor + 7 oszlop (0-lépés nem él, csak új üres mezőre érkezhetsz).", "m1_log_warmup": "0. lépcső — Közös Bemelegítés: próbáljátok ki szabadon az 1–6 átlós ugrásokat és a falpattanást!", "m1_r20_c": "20. kör vége: KÖR GYŐZ ({scC} vs. {scS} lefedett sor+oszlop)!", "m1_r20_draw": "20. kör vége: MEGOSZTOTT GYŐZELEM ({scC}–{scS} lefedett sor+oszlop)!", "m1_r20_s": "20. kör vége: NÉGYZET GYŐZ ({scS} vs. {scC} lefedett sor+oszlop)!", "m1_shared_win": "🏆 MEGOSZTOTT GYŐZELEM a(z) {round}. körben! Mindketten elértétek a 7 sor + 7 oszlop csillagképet!", "m1_square_win": "🏆 NÉGYZET (Észak) GYŐZÖTT a(z) {round}. körben (7 sor + 7 oszlop)!", "m1_warmup_done": "Bemelegítés kész: mind a 7 sor és 7 oszlop 1–1 bábuval lefedve!", "m2_btn_2set": "Kezdő 2 készlet", "m2_btn_3set": "Haladó 3 fő (Perem)", "m2_btn_4set": "Haladó 4 fő (Perem)", "m2_btn_7261": "★ Első véghajrá (IMG_7261)", "m2_btn_7264": "★ Első 2/2 Csúcs (IMG_7264)", "m2_hdr_peaks": "Kooperatív Csúcsok", "m2_hdr_presets": "Felállások és Első Élő Játékunk (2. füzet)", "m2_log_7261": "Betöltve az első élő tesztjáték véghajrája (IMG_7261): Kör világa már kész (Élő Csapattárs), Négyzet 3 lépésre a Teljes Teremtéstől!", "m2_log_7264": "Betöltve az első élő tesztjáték 2/2 Teljes Teremtés győzelme (IMG_7264)!", "m2_log_start": "2. füzet — Teremtés elindult! Építsetek szabályos 7-csillagos világokat (7 sor + 7 oszlop + helyes Arany–Bronz sortávolság a kereten)!", "m2_peak_0_2": "0/2 kész világ", "m2_peak_1_2": "✨ 1/2 = Hajnali Siker (Bronz Csúcs)!", "m2_peak_2_2": "🏆 2/2 = TELJES TEREMTÉS (Ezüst Csúcs)!", "m2_peak_n": "{ready}/{total} kész világ a táblán", "m2_rest_btn": "✓ Élő Csapattárs: {name} pihen ebben a körben", "m2_rest_log": "{round}. kör • ✓ {name} (Élő Csapattárs) pihen, kész világa változatlanul áll.", "m3_active_tag": " • [Aktív]", "m3_b0_title": "VÁNDOR TÁBLÁJA (Kör)", "m3_b1_title": "VADÁSZ TÁBLÁJA (Négyzet)", "m3_banner_plan_h": "<b>{round}/9. kör — 2. VADÁSZ (Négyzet)</b> állítja össze a parancsát a jobb táblán.", "m3_banner_plan_w": "<b>{round}/9. kör — 1. VÁNDOR (Kör)</b> állítja össze a parancsát a bal táblán.", "m3_banner_ready0": "<b>0. Vak Nyitás — Mindkét induló világ kész!</b> Kattints a nyitó felfedés gombra!", "m3_banner_ready_rev": "<b>{round}/9. kör — Mindkét parancs kész!</b> Kattints a közös felfedés és kiértékelés gombra!", "m3_banner_setup": "<b>0. Vak Nyitás építése — {who}:</b> helyezd le a(z) <b>{nextItem}</b>!", "m3_btn_clear0": "Tábla ürítése", "m3_btn_default0": "Alap 0. világok", "m3_btn_empty0": "Üres tábla (0. Vak Nyitás)", "m3_btn_hide_off": "Parancs elrejtése: KI", "m3_btn_hide_on": "Parancs elrejtése: BE", "m3_btn_lock0": "✓ 0. világ rögzítése", "m3_btn_lock_cmd": "✓ Parancs lezárása", "m3_btn_random0": "🎲 Véletlen 0. világok", "m3_btn_reset_draft": "Parancs törlése", "m3_btn_rev0": "⚡ 0. VAK NYITÁS FELFEDÉSE (PECSÉTELÉS + FELOLDÁS → 1. KÖR)!", "m3_btn_reveal": "⚡ 4–5–6. LÉPÉS: FELFEDÉS, PECSÉTELÉS ÉS FELOLDÁS!", "m3_btn_sample7": "★ Tankönyvi Mintakör", "m3_btn_sel_frame": "Keret kiválasztása", "m3_btn_stuck": "⚠️ Beszorulás rögzítése (nincs szabályos parancscsomag)", "m3_card_h": "Vadász (Keret: {f})", "m3_card_w": "Vándor (Keret: {f})", "m3_cmd_frame": "Keret R{r0}:C{c0} → {steps} {dirLabel} → R{tr}:C{tc}", "m3_cmd_slide": "{metal} R{r0}:C{c0} → {steps} {dir} → R{tr}:C{tc} (becsúszás)", "m3_cmd_stay": "{metal} R{r0}:C{c0} → {steps} → R{tr}:C{tc} (helyben)", "m3_cmd_swap": "{metal} R{r0}:C{c0} → {steps} {dir} → R{tr}:C{tc} (helycsere)", "m3_frame_none": "még nincs", "m3_frame_stayed_short": "keret maradt", "m3_frame_stays": "— (marad R{r}:C{c}-n)", "m3_gold_free": "Vándor Arany: 🟢 SZABAD", "m3_gold_sealed": "Vándor Arany: 🔴 PECSÉTES", "m3_hdr_presets": "Beállítás és 0. Vak Nyitás (3. füzet)", "m3_hdr_seals": "Parancslap és Pecsétek ({cnt}/7)", "m3_lbl_frame": "Bronzkeret:", "m3_lbl_leader": "Vezérbábu:", "m3_leader_none": "— (nincs kiválasztva)", "m3_log_default": "3. füzet — Vándor és Vadász (1. kör): Először állítsd össze a Vándor parancscsomagját (Vezérbábu és/vagy Bronzkeret), majd a Vadászét, végül fedjétek fel egyszerre!", "m3_log_empty0": "0. Vak Nyitás (üres tábláról): Először a Vándor (bal tábla) rakja fel sorban az 1 Arany, 1 Bronz, 5 Ezüst bábut és a Bronzkeretet a zölden jelölt szabályos mezőkre!", "m3_log_rand_none": " Nyitáskor nem volt azonos mező+fém.", "m3_log_rand_prefix": "🎲 Új véletlen 0. Vak Nyitás kisorsolva és felfedve!", "m3_log_rand_seals": " Nyitó egyezés (piros pecsét): {cells}", "m3_log_rev0": "0. Vak Nyitás felfedve! {seals}{unsealed} → Indul az 1. kör!", "m3_log_reveal": "{round}. kör felfedés • Vándor: [{wL} | {wF}] • Vadász: [{hL} | {hF}]{seals}{unsealed}", "m3_log_sample7": "3. füzet Mintakör betöltve (R4:C6 már piros pecsétes): próbáld ki Vándorral az R3:C2 → 2 DK → R5:C4 + Keret R6:C4 → 2 ÉK → R4:C6 parancsot, Vadásszal pedig az R6:C3 → 1 ÉK → R5:C4 lépést!", "m3_mob_both": "⊞ Mindkettő", "m3_mob_h": "🏹 Vadász", "m3_mob_w": "🌌 Vándor", "m3_new_seals": " • 🔴 Új pecsét: {list}", "m3_next_bronze": "BRONZ (B) bábut", "m3_next_done": "Kész! Kattints a Rögzítés gombra!", "m3_next_frame": "BRONZKERETET (sárga mezőre!)", "m3_next_gold": "ARANY (A) bábut", "m3_next_silver": "{idx}/5. EZÜST bábut", "m3_no_new_seals": " • Nincs új pecsét", "m3_placed_info": "Felhelyezett bábuk: <b>{cnt}/7</b> • Bronzkeret: <b>{frame}</b>", "m3_rev0_none": "Nincs nyitó egyezés.", "m3_rev0_seals": "🔴 Nyitó pecsétek: {cells}", "m3_setup_who_h": "2. VADÁSZ (jobb tábla)", "m3_setup_who_w": "1. VÁNDOR (bal tábla)", "m3_stuck_both": "🤝 DÖNTETLEN — Mindkét fél egyszerre szorult be!", "m3_stuck_h": "🏆 VÁNDOR (Kör) GYŐZÖTT — A Vadász beszorult (nem tud szabályos parancscsomagot adni)!", "m3_stuck_w": "🏆 VADÁSZ (Négyzet) GYŐZÖTT — A Vándor beszorult (nem tud szabályos parancscsomagot adni)!", "m3_unsealed_0": " • 🟢 Vándor kerete máris feloldotta R{r}:C{c}-t!", "m3_unsealed_turn": " • 🟢 Vándor kerete feloldotta R{r}:C{c} pecsétjét!", "m3_warn_invalid": "⚠️ A kör végén érvényes 7-csillagos világnak kell állnia (sortávolság = {dist} legyen a kereten)!", "m3_win_0_all7": "🏆 VADÁSZ GYŐZÖTT már a 0. Vak Nyitásnál (7/7 Teljes Pecsétzár)!", "m3_win_all7": "🏆 VADÁSZ (Négyzet) GYŐZÖTT a(z) {round}. körben — 7/7 Teljes Pecsétzár a feloldás után is!", "m3_win_r9_h": "🏆 9. kör vége: A Vándor Arany bábuja PIROS PECSÉTES maradt → VADÁSZ GYŐZÖTT!", "m3_win_r9_w": "🏆 9. kör vége: A Vándor Arany bábuja SZABAD maradt → VÁNDOR GYŐZÖTT!", "m4_banner_reloc": "🌅 <b>HAJNALI HELYCSERE (v1.8.2 — KEZDEMÉNYEZŐI HAZAIRÁNYÍTÁS):</b> <b>{mover}</b>, kattints egy kékkel jelölt szabad mezőre <b>{opp}</b> kezdő-/tartaléksorában a kiszorított Ezüst lehelyezéséhez!", "m4_card_c": "Kör • Dél (Keret: R{r}:C{c})", "m4_card_s": "Négyzet • Észak (Keret: R{r}:C{c})", "m4_double_stuck_reason": "Egymás utáni kettős beszorulás!", "m4_draw_rep": "🤝 DÖNTETLEN — Háromszori belső állásismétlés (3×)!", "m4_end32_draw": "🤝 {prefix} Teljes egyenlőség ({c1}–{c2} csillag, {s1}–{s2} sor+oszlop) → DÖNTETLEN!", "m4_end32_lines": "🏆 {prefix} {win} GYŐZ több lefedett sor+oszloppal ({s1} vs. {s2})!", "m4_end32_reason": "A Körkígyó-kő visszaért a 32. mezőre!", "m4_end32_stars": "🏆 {prefix} {win} GYŐZ több fénylő csillaggal ({c1} vs. {c2})!", "m4_hdr_bronze_setup": "Bronz (B) kezdőhelye az 1. lépés előtt", "m4_hdr_cycle": "Körkígyó: {step}/32", "m4_hdr_rep": "Állásismétlés: {rep}/3×", "m4_log_dawn": "{round}. kör • 🌅 HAJNALI HELYCSERE R{r}:C{c}-n! {mover} Ezüstje visszatért Pajzs alá — {mover} (a kezdeményező!) azonnal lehelyezi {opp} kiszorított Ezüstjét {opp} szabad kezdő-/tartaléksorába!", "m4_log_eclipse": "{round}. kör • 🔴 FÉNYTAKARÁS! {mover} Ezüst (R{r0}:C{c0} → R{r}:C{c}) Élő Hordozó lett; 1 {opp} Ezüst a tábla mellé került!", "m4_log_heart": "{round}. kör • ⚡ SZÍV-ÉRINTÉS! {mover} Arany R{r0}:C{c0} → R{r}:C{c}!", "m4_log_reloc": "   ↳ {mover} lehelyezte {opp} kiszorított Ezüstjét R{r}:C{c}-re.", "m4_log_rep": "⚖️ Háromszori belső állásismétlés (3×) lépett fel → DÖNTETLEN!", "m4_log_start": "4. füzet — Csillagközi bújócska (v1.8.2) elindult! Kör (Dél) kezd; a Körkígyó-kő a jobb alsó sarokban áll (0/32).", "m4_sidelined": "Tábla mellett pihenő Ezüst: {n} db", "m4_win_heart": "🏆 SZÍV-ÉRINTÉS! {mover} Aranya rálépett az ellenfél védtelen Aranyára (R{r}:C{c}) — AZONNALI GYŐZELEM!", "m4_win_reloc_world": "🏆 {winner} GYŐZÖTT a Hajnali Helycsere visszahelyezése után (kész 7-csillagos világ)!", "m4_win_world": "🏆 {winner} GYŐZÖTT! Felépítette a teljes, szabályos 7-csillagos világot (sortávolság = {dist})!", "metals": {"BRONZE": "Bronz", "CARRIER": "Élő Hordozó", "GOLD": "Arany", "SILVER": "Ezüst"}, "no_moves_from_cell": "Erről a mezőről nincs szabályos lépése ennek az elemnek.", "rails": {"NONE": "helyben", "PURPLE": "Lila", "YELLOW": "Sárga"}, "sb_btn_red": "🔴 Piros gyűrű ki-/bekapcsolása a kijelölt bábun", "sb_hdr": "Homokozó Eszközök", "sb_help": "Kattints egy bábura vagy keretre a táblán, majd kattints a kívánt célmezőre!", "select_unit_hint": "Válassz ki egy saját bábut (vagy Bronzkeretet) a táblán!", "shapes": {"CIRCLE": {"name": "Kör", "short": "K"}, "HEXAGON": {"name": "Hatszög", "short": "X"}, "SQUARE": {"name": "Négyzet", "short": "N"}, "TRIANGLE": {"name": "Háromszög", "short": "H"}}, "square_north": "Négyzet (Észak)", "square_north_upper": "NÉGYZET (Észak)", "tab_1": "1. Kapu: Csillagfutam", "tab_2": "2. Teremtés", "tab_3": "3. Vándor és Vadász (2 tábla)", "tab_4": "4. Csillagközi bújócska", "tag_dawn": " 🌅CSERE", "tag_eclipse": " 🔴TAKAR", "tag_heart": " ⚡SZÍV", "title_coords": "Sor (R1–R7) és oszlop (C1–C7) jelölések a táblán", "title_digits": "Arab szám-segéd (0–6) a mezők sarkában", "title_preview_move": "Útvonal és falpattanás előnézete a táblán", "title_sandbox": "Szabad bemutató mód: bármely bábu vagy keret kötöttség nélkül áthelyezhető", "world_rc": "Sor: {r}/7 • Oszlop: {c}/7", "world_ready": "✓ KÉSZ VILÁG"};
 
 function fmt(template, vars = {}) {
   return String(template).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ""));
@@ -415,6 +588,8 @@ const ui = {
   sandbox: false,
   selectedUnit: null,
   hoveredMove: null,
+  pinnedPreviewIdx: null,
+  m3MobileView: "AUTO",
   histories: { 1: [], 2: [], 3: [], 4: [] },
   states: {}
 };
@@ -1701,12 +1876,23 @@ function renderAll() {
     const hideB1 = showSecret && (state.subPhase === "PLAN_WANDERER" || state.subPhase === "SETUP_WANDERER");
     const b0 = hideB0 ? state.draftBaseBoards[0] : state.boards[0];
     const b1 = hideB1 ? state.draftBaseBoards[1] : state.boards[1];
+    const autoView = (state.subPhase === "SETUP_WANDERER" || state.subPhase === "PLAN_WANDERER")
+      ? "0"
+      : ((state.subPhase === "SETUP_HUNTER" || state.subPhase === "PLAN_HUNTER") ? "1" : "BOTH");
+    const effView = ui.m3MobileView === "AUTO" ? autoView : ui.m3MobileView;
+    const hideWrap0 = effView === "1" ? " mobile-hidden-board" : "";
+    const hideWrap1 = effView === "0" ? " mobile-hidden-board" : "";
     boardsArea.innerHTML = `
-      <div class="board-wrap">
+      <div class="m3-mobile-tabs" role="group">
+        <button type="button" class="m3-mob-btn ${effView === "0" ? "active" : ""}" data-m3-view="0">${I18N.m3_mob_w}</button>
+        <button type="button" class="m3-mob-btn ${effView === "1" ? "active" : ""}" data-m3-view="1">${I18N.m3_mob_h}</button>
+        <button type="button" class="m3-mob-btn ${effView === "BOTH" ? "active" : ""}" data-m3-view="BOTH">${I18N.m3_mob_both}</button>
+      </div>
+      <div class="board-wrap${hideWrap0}" data-board-wrap="0">
         <div class="board-caption">${b0.title}${(state.subPhase === "PLAN_WANDERER" || state.subPhase === "SETUP_WANDERER") ? I18N.m3_active_tag : ""}</div>
         ${buildSingleBoardSVG(0, b0.pieces, { CIRCLE: b0.frame }, b0.lastArrow, null)}
       </div>
-      <div class="board-wrap">
+      <div class="board-wrap${hideWrap1}" data-board-wrap="1">
         <div class="board-caption">${b1.title}${(state.subPhase === "PLAN_HUNTER" || state.subPhase === "SETUP_HUNTER") ? I18N.m3_active_tag : ""}</div>
         ${buildSingleBoardSVG(1, b1.pieces, { SQUARE: b1.frame }, b1.lastArrow, null)}
       </div>
@@ -1782,8 +1968,51 @@ function hasAnyValidCommandM3(baseBoard) {
   return false;
 }
 
-function buildWorldCardHTML(title, w, extraLine = "", isActive = false, hasFrame = true) {
-  const ready = hasFrame ? w.isCompleteWorld : w.sevenBySeven;
+function computeWorldHandoff(pieces, frame, owner, hasFrame) {
+  const own = pieces.filter(p => p.owner === owner);
+  if (own.length !== 7) return null;
+  const toCell = p => (p.r - 1) * 7 + p.c;
+  const cells = own.map(toCell);
+  if (new Set(cells).size !== 7) return null;
+  const rowCnt = new Set(own.map(p => p.r)).size;
+  const colCnt = new Set(own.map(p => p.c)).size;
+
+  if (!hasFrame) {
+    if (rowCnt === 7 && colCnt === 7) {
+      return { universe: null, circles: [...cells].sort((a, b) => a - b).join(",") };
+    }
+    return null;
+  }
+
+  const gold = own.find(p => p.metal === "GOLD");
+  const bronze = own.find(p => p.metal === "BRONZE");
+  const silvers = own.filter(p => p.metal === "SILVER").sort((a, b) => a.id - b.id);
+  if (!gold || !bronze || silvers.length !== 5 || !frame || (frame.r === 4 && frame.c === 4)) {
+    return null;
+  }
+  const fVals = GRID[`${frame.r},${frame.c}`].vals;
+  let validWorld = false;
+  if (rowCnt === 7 && colCnt === 7) {
+    const dist = rowDistNorthToSouth(gold.r, bronze.r);
+    validWorld = dist >= 1 && fVals.includes(dist);
+  } else if (ui.sandbox && ((rowCnt === 1 && colCnt === 7) || (rowCnt === 7 && colCnt === 1))) {
+    validWorld = fVals.includes(0);
+  }
+  if (!validWorld) return null;
+
+  const gCell = toCell(gold);
+  const bCell = toCell(bronze);
+  const sOrdered = silvers.map(toCell);
+  const sAsc = [...sOrdered].sort((a, b) => a - b);
+  const fCell = (frame.r - 1) * 7 + frame.c;
+  return {
+    universe: `${[gCell, bCell, ...sOrdered].join(",")}|${fCell}`,
+    circles: [gCell, bCell, ...sAsc].join(",")
+  };
+}
+
+function buildWorldCardHTML(title, w, extraLine = "", isActive = false, hasFrame = true, handoff = null) {
+  const ready = (hasFrame ? w.isCompleteWorld : w.sevenBySeven) || Boolean(handoff);
   const cls = `world-box ${ready ? "ready" : ""} ${isActive ? "active-turn" : ""}`;
   const badge = ready
     ? `<span class="badge badge-ok">${I18N.world_ready}</span>`
@@ -1794,15 +2023,18 @@ function buildWorldCardHTML(title, w, extraLine = "", isActive = false, hasFrame
       ? `<span class="badge badge-err">${I18N.frame_r4c4_err}</span>`
       : w.rowDist === null
       ? `<span class="badge badge-wait">${I18N.frame_building}</span>`
-      : w.rowDist === 0
+      : (w.rowDist === 0 && !handoff)
       ? `<span class="badge badge-wait">${I18N.frame_zero_wait}</span>`
-      : w.frameOk
+      : (w.frameOk || Boolean(handoff))
       ? `<span class="badge badge-ok">${I18N.frame_match}</span>`
       : `<span class="badge badge-err">${I18N.frame_mismatch}</span>`;
     const rdTxt = (w.rowDist === null) ? "—" : w.rowDist;
     const fvTxt = w.frameVals.length ? `{${w.frameVals.join(", ")}}` : "—";
     frameLine = `<div style="margin-top:3px;color:#cbd5e1;">${fmt(I18N.frame_line, { rd: rdTxt, fv: fvTxt, status: fStatus })}</div>`;
   }
+  const handoffHTML = handoff
+    ? `<div class="world-handoff-row">${handoff.universe ? `<button type="button" class="btn gold handoff-btn" data-handoff-target="universe" data-handoff-payload="${handoff.universe}">${I18N.btn_open_universe}</button>` : ""}${handoff.circles ? `<button type="button" class="btn handoff-btn" data-handoff-target="circles" data-handoff-payload="${handoff.circles}">${I18N.btn_open_circles}</button>` : ""}</div>`
+    : "";
   return `<div class="${cls}">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <b style="color:#f8fafc;">${title}</b>
@@ -1810,6 +2042,7 @@ function buildWorldCardHTML(title, w, extraLine = "", isActive = false, hasFrame
     </div>
     ${frameLine}
     ${extraLine ? `<div style="margin-top:3px;color:#94a3b8;">${extraLine}</div>` : ""}
+    ${handoffHTML}
   </div>`;
 }
 
@@ -1861,10 +2094,10 @@ function buildSidebarHTML(state) {
       </div>
     </div>`;
     const wC = evaluateWorld(state.pieces, null, "CIRCLE");
-    const allCards = [buildWorldCardHTML(I18N.circle_south, wC, "", state.turnOwner === "CIRCLE", false)];
+    const allCards = [buildWorldCardHTML(I18N.circle_south, wC, "", state.turnOwner === "CIRCLE", false, computeWorldHandoff(state.pieces, null, "CIRCLE", false))];
     if (state.preset !== "warmup") {
       const wS = evaluateWorld(state.pieces, null, "SQUARE");
-      allCards.push(buildWorldCardHTML(I18N.square_north, wS, "", state.turnOwner === "SQUARE", false));
+      allCards.push(buildWorldCardHTML(I18N.square_north, wS, "", state.turnOwner === "SQUARE", false, computeWorldHandoff(state.pieces, null, "SQUARE", false)));
     }
     html += `<div class="card"><div class="card-hdr"><span>${I18N.m1_hdr_status}</span></div><div class="world-grid">${allCards.join("")}</div></div>`;
   }
@@ -1887,7 +2120,7 @@ function buildSidebarHTML(state) {
       if (w.isCompleteWorld) readyCount++;
       return buildWorldCardHTML(
         fmt(I18N.card_frame_title, { name: SHAPE_META[ow].name, r: state.frames[ow].r, c: state.frames[ow].c }),
-        w, "", state.turnOwner === ow, true
+        w, "", state.turnOwner === ow, true, computeWorldHandoff(state.pieces, state.frames[ow], ow, true)
       );
     });
     const total = state.turnOrder.length;
@@ -1965,13 +2198,17 @@ function buildSidebarHTML(state) {
       cmdControls = `<button class="btn gold" id="btnRevealM3" style="margin-top:8px;width:100%;padding:9px;font-size:13.5px;">${I18N.m3_btn_reveal}</button>`;
     }
 
-    const f0Txt = state.boards[0].frame ? `R${state.boards[0].frame.r}:C${state.boards[0].frame.c}` : "—";
-    const f1Txt = state.boards[1].frame ? `R${state.boards[1].frame.r}:C${state.boards[1].frame.c}` : "—";
-    html += `<div class="card">
+    const visB0 = (state.hideCommands && (state.subPhase === "PLAN_HUNTER" || state.subPhase === "SETUP_HUNTER")) ? state.draftBaseBoards[0] : state.boards[0];
+    const visB1 = (state.hideCommands && (state.subPhase === "PLAN_WANDERER" || state.subPhase === "SETUP_WANDERER")) ? state.draftBaseBoards[1] : state.boards[1];
+    const wWVis = evaluateWorld(visB0.pieces, visB0.frame, "CIRCLE");
+    const wHVis = evaluateWorld(visB1.pieces, visB1.frame, "SQUARE");
+    const f0Txt = visB0.frame ? `R${visB0.frame.r}:C${visB0.frame.c}` : "—";
+    const f1Txt = visB1.frame ? `R${visB1.frame.r}:C${visB1.frame.c}` : "—";
+    html += `<div class="card m3-command-card">
       <div class="card-hdr"><span>${fmt(I18N.m3_hdr_seals, { cnt: sealCount })}</span><span>${goldPiece && goldPiece.redRing ? I18N.m3_gold_sealed : I18N.m3_gold_free}</span></div>
       <div class="world-grid">
-        ${buildWorldCardHTML(fmt(I18N.m3_card_w, { f: f0Txt }), wW, "", (activeIdx === 0 || setupIdx === 0), true)}
-        ${buildWorldCardHTML(fmt(I18N.m3_card_h, { f: f1Txt }), wH, "", (activeIdx === 1 || setupIdx === 1), true)}
+        ${buildWorldCardHTML(fmt(I18N.m3_card_w, { f: f0Txt }), wWVis, "", (activeIdx === 0 || setupIdx === 0), true, computeWorldHandoff(visB0.pieces, visB0.frame, "CIRCLE", true))}
+        ${buildWorldCardHTML(fmt(I18N.m3_card_h, { f: f1Txt }), wHVis, "", (activeIdx === 1 || setupIdx === 1), true, computeWorldHandoff(visB1.pieces, visB1.frame, "SQUARE", true))}
       </div>
       ${cmdControls}
     </div>`;
@@ -2001,8 +2238,8 @@ function buildSidebarHTML(state) {
         <span>${fmt(I18N.m4_hdr_rep, { rep: state.currentRepCount })}</span>
       </div>
       <div class="world-grid">
-        ${buildWorldCardHTML(fmt(I18N.m4_card_c, { r: state.frames.CIRCLE.r, c: state.frames.CIRCLE.c }), wC, fmt(I18N.m4_sidelined, { n: state.sidelined.CIRCLE }), state.turnOwner === "CIRCLE", true)}
-        ${buildWorldCardHTML(fmt(I18N.m4_card_s, { r: state.frames.SQUARE.r, c: state.frames.SQUARE.c }), wS, fmt(I18N.m4_sidelined, { n: state.sidelined.SQUARE }), state.turnOwner === "SQUARE", true)}
+        ${buildWorldCardHTML(fmt(I18N.m4_card_c, { r: state.frames.CIRCLE.r, c: state.frames.CIRCLE.c }), wC, fmt(I18N.m4_sidelined, { n: state.sidelined.CIRCLE }), state.turnOwner === "CIRCLE", true, computeWorldHandoff(state.pieces, state.frames.CIRCLE, "CIRCLE", true))}
+        ${buildWorldCardHTML(fmt(I18N.m4_card_s, { r: state.frames.SQUARE.r, c: state.frames.SQUARE.c }), wS, fmt(I18N.m4_sidelined, { n: state.sidelined.SQUARE }), state.turnOwner === "SQUARE", true, computeWorldHandoff(state.pieces, state.frames.SQUARE, "SQUARE", true))}
       </div>
     </div>`;
   }
@@ -2036,12 +2273,13 @@ function buildSidebarHTML(state) {
       const rCls = m.rail === "YELLOW" ? "yellow-rail" : (m.rail === "PURPLE" ? "purple-rail" : "");
       const cCls = (m.tag === "HEART_TOUCH" || m.tag === "ECLIPSE" || m.tag === "DAWN_SWAP") ? "capture" : "";
       const tagBadge = m.tag === "HEART_TOUCH" ? I18N.tag_heart : m.tag === "ECLIPSE" ? I18N.tag_eclipse : m.tag === "DAWN_SWAP" ? I18N.tag_dawn : m.tag === "SWAP" ? " ⇄" : m.tag === "SLIDE" ? " △" : "";
-      return `<button class="move-pill ${rCls} ${cCls}" data-move-idx="${idx}">
+      const eyeActive = ui.pinnedPreviewIdx === idx ? "active-eye" : "";
+      return `<span class="move-item"><button type="button" class="move-pill ${rCls} ${cCls}" data-move-idx="${idx}">
         ${m.steps} ${m.dirLabel} → R${m.toR}:C${m.toC}${tagBadge}
-      </button>`;
+      </button><button type="button" class="move-eye ${eyeActive}" data-preview-idx="${idx}" title="${I18N.title_preview_move}" aria-label="${I18N.title_preview_move}">👁</button></span>`;
     }).join("");
 
-    html += `<div class="card">
+    html += `<div class="card legal-moves-card">
       <div class="card-hdr">
         <span>${fmt(I18N.hdr_legal_moves, { cnt: ui.selectedUnit ? `(${selMoves.length})` : "" })}</span>
         ${quickFrameBtn}
@@ -2053,7 +2291,7 @@ function buildSidebarHTML(state) {
     </div>`;
   }
 
-  html += `<div class="card" style="flex:1 1 auto;">
+  html += `<div class="card log-card" style="flex:1 1 auto;">
     <div class="card-hdr"><span>${I18N.hdr_log}</span></div>
     <div class="log-box">
       ${state.log.slice(0, 30).map(l => `<div class="log-entry">${l}</div>`).join("")}
@@ -2199,6 +2437,7 @@ function handleBoardCellClick(boardIdx, r, c) {
     ui.selectedUnit = null;
   }
   ui.hoveredMove = null;
+  ui.pinnedPreviewIdx = null;
   renderAll();
 }
 
@@ -2222,12 +2461,50 @@ function bindDynamicEvents() {
     });
   });
 
+  document.querySelectorAll(".m3-mob-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      ui.m3MobileView = btn.dataset.m3View || "AUTO";
+      renderAll();
+    });
+  });
+
+    document.querySelectorAll("[data-handoff-target]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.handoffTarget;
+        const payload = btn.dataset.handoffPayload;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "NINTH_STEP_PLAY_HANDOFF_V1", target, payload }, "*");
+        }
+      });
+    });
+
   document.querySelectorAll(".move-pill").forEach(btn => {
     const idx = Number(btn.dataset.moveIdx);
     btn.addEventListener("mouseenter", () => setHoveredMove(legalMoves[idx] || null));
-    btn.addEventListener("mouseleave", () => setHoveredMove(null));
+    btn.addEventListener("mouseleave", () => setHoveredMove(ui.pinnedPreviewIdx !== null ? (legalMoves[ui.pinnedPreviewIdx] || null) : null));
     btn.addEventListener("click", () => {
+      ui.pinnedPreviewIdx = null;
       if (legalMoves[idx]) executeMove(legalMoves[idx]);
+    });
+  });
+
+  document.querySelectorAll(".move-eye").forEach(btn => {
+    const idx = Number(btn.dataset.previewIdx);
+    btn.addEventListener("click", () => {
+      if (ui.pinnedPreviewIdx === idx) {
+        ui.pinnedPreviewIdx = null;
+        ui.hoveredMove = null;
+      } else {
+        ui.pinnedPreviewIdx = idx;
+        ui.hoveredMove = legalMoves[idx] || null;
+      }
+      renderAll();
+      if (ui.pinnedPreviewIdx !== null) {
+        const ba = document.getElementById("boardsArea");
+        if (ba && typeof ba.scrollIntoView === "function") {
+          ba.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
     });
   });
 
@@ -2310,6 +2587,8 @@ function bindDynamicEvents() {
     b.addEventListener("click", () => {
       ui.histories[3] = [];
       ui.states[3] = createMode3State(b.dataset.preset3);
+      ui.m3MobileView = "AUTO";
+      ui.pinnedPreviewIdx = null;
       ui.selectedUnit = null;
       renderAll();
     });
@@ -2339,6 +2618,7 @@ function bindDynamicEvents() {
     btnLock0.addEventListener("click", () => {
       pushHistory();
       state.subPhase = (state.subPhase === "SETUP_WANDERER") ? "SETUP_HUNTER" : "READY_OPENING";
+      ui.m3MobileView = "AUTO";
       renderAll();
     });
   }
@@ -2353,6 +2633,7 @@ function bindDynamicEvents() {
       state.round = 1;
       state.subPhase = "PLAN_WANDERER";
       state.draftBaseBoards = deepClone(state.boards);
+      ui.m3MobileView = "AUTO";
       state.log.unshift(fmt(I18N.m3_log_rev0, {
         seals: openedSeals.length ? fmt(I18N.m3_rev0_seals, { cells: openedSeals.join(", ") }) : I18N.m3_rev0_none,
         unsealed: unsealed0
@@ -2405,6 +2686,7 @@ function bindDynamicEvents() {
       pushHistory();
       ui.selectedUnit = null;
       state.subPhase = (state.subPhase === "PLAN_WANDERER") ? "PLAN_HUNTER" : "READY_REVEAL";
+      ui.m3MobileView = "AUTO";
       renderAll();
     });
   }
@@ -2459,6 +2741,7 @@ function bindDynamicEvents() {
       } else {
         state.round++;
         state.subPhase = "PLAN_WANDERER";
+      ui.m3MobileView = "AUTO";
         state.commands = {
           0: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false },
           1: { leaderText: "", frameText: "", movedLeader: false, movedFrame: false }
@@ -2573,6 +2856,8 @@ if (typeof document !== "undefined") {
     if (m === 2) ui.states[2] = createMode2State(ui.states[2].preset);
     if (m === 3) ui.states[3] = createMode3State(ui.states[3].preset);
     if (m === 4) ui.states[4] = createMode4State(ui.states[4].cBronzeCol, ui.states[4].sBronzeCol);
+    ui.m3MobileView = "AUTO";
+    ui.pinnedPreviewIdx = null;
     ui.selectedUnit = null;
     ui.hoveredMove = null;
     renderAll();

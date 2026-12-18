@@ -281,3 +281,17 @@ button.status-jump-btn:hover:not(:disabled) { background: #063b2e; }
   .cell-maya { font-size: .5rem; }
   .cell-badge { font-size: .56rem; padding: .02rem .16rem; }
 }
+.play-top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .9rem; padding: .65rem .9rem; margin-bottom: .65rem; background: var(--sand); border: 1px solid var(--line); border-radius: .6rem; font-size: .92rem; }
+.play-info-details { margin-bottom: .75rem; padding: .45rem .85rem; }
+.play-info-details summary { min-height: 36px; padding-block: .25rem; font-weight: 650; font-size: .92rem; }
+.play-info-details p { margin-block: .45rem .2rem; font-size: .9rem; color: var(--muted); max-width: none; }
+@media (max-width: 850px) {
+  .play-reference { margin-block: .75rem; }
+  .play-frame { height: 1380px; background: #0d131d; }
+}
+@media (max-width: 560px) {
+  main.play-reference { width: calc(100% - .75rem); margin-block: .5rem; }
+  .play-top-bar { padding: .5rem .65rem; font-size: .84rem; }
+  .play-info-details { padding: .35rem .65rem; margin-bottom: .5rem; }
+  .play-frame { height: 1380px; border-radius: .45rem; background: #0d131d; }
+}
